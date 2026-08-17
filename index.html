@@ -68,11 +68,25 @@
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      background: var(--bg);
+      background:
+        radial-gradient(ellipse 900px 650px at 10% -5%, rgba(255, 201, 60, 0.16), transparent 60%),
+        radial-gradient(ellipse 900px 750px at 105% 30%, rgba(56, 189, 248, 0.16), transparent 60%),
+        radial-gradient(ellipse 700px 600px at 0% 90%, rgba(56, 189, 248, 0.08), transparent 65%),
+        var(--bg);
+      background-attachment: fixed;
       color: var(--text);
       min-height: 100dvh;
       padding-bottom: calc(var(--tab-h) + env(safe-area-inset-bottom) + 12px);
       padding-top: calc(var(--header-h) + env(safe-area-inset-top) + 8px);
+    }
+
+    body.light {
+      background:
+        radial-gradient(ellipse 900px 650px at 10% -5%, rgba(232, 164, 21, 0.10), transparent 60%),
+        radial-gradient(ellipse 900px 750px at 105% 30%, rgba(2, 132, 199, 0.09), transparent 60%),
+        radial-gradient(ellipse 700px 600px at 0% 90%, rgba(2, 132, 199, 0.06), transparent 65%),
+        var(--bg);
+      background-attachment: fixed;
     }
 
     /* HEADER */
