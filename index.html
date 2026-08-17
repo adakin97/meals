@@ -28,6 +28,8 @@
       --zebra-stripe: #3a3a3a;
       --lauren: #a78bfa;
       --together: #fb923c;
+      --sun: #ffc93c;
+      --sea: #38bdf8;
       --text: #ffffff;
       --sub: #888888;
       --border: #252525;
@@ -47,6 +49,8 @@
       --penguin-belly: #ffffff;
       --lauren: #6d28d9;
       --together: #c2560a;
+      --sun: #e8a415;
+      --sea: #0284c7;
       --text: #111111;
       --sub: #666666;
       --border: #e0e0e0;
@@ -89,7 +93,21 @@
       z-index: 100;
     }
 
-    header h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+    header h1 {
+      font-size: 18px; font-weight: 800; letter-spacing: -0.3px;
+      background: linear-gradient(90deg, var(--sun), var(--sea));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+
+    header::after {
+      content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+      background: linear-gradient(90deg, var(--sun), var(--sea)); opacity: 0.85;
+    }
+
+    nav::before {
+      content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px;
+      background: linear-gradient(90deg, var(--sea), var(--sun)); opacity: 0.85;
+    }
     header .week-nav { display: flex; align-items: center; gap: 8px; }
     header .week-nav button {
       background: none; border: none; font-size: 20px; cursor: pointer;
@@ -135,6 +153,7 @@
       border: 1px solid var(--border);
       margin-bottom: 12px;
       overflow: hidden;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.18);
     }
 
     .day-header {
@@ -228,6 +247,23 @@
       color: var(--together);
     }
 
+    .cook-pill.active-gain {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: var(--sea);
+      color: var(--sea);
+    }
+
+    .gain-badge {
+      display: inline-block;
+      background: rgba(255, 201, 60, 0.14);
+      border: 1px solid rgba(255, 201, 60, 0.4);
+      border-radius: 20px;
+      padding: 2px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--sun);
+    }
+
     .ingredients-toggle {
       margin-top: 10px;
       font-size: 12px;
@@ -287,6 +323,7 @@
       border: 1px solid var(--border);
       margin-bottom: 12px;
       overflow: hidden;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.18);
     }
 
     .meal-card-header {
@@ -735,7 +772,8 @@
       font-weight: 800;
       letter-spacing: -0.5px;
       line-height: 1.2;
-      color: var(--text);
+      background: linear-gradient(90deg, var(--sun), var(--sea));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
     }
 
     .feedback-hot {
@@ -818,6 +856,13 @@
 
   <div class="day-card" style="margin-bottom:16px;">
     <div style="padding:14px;">
+      <div style="font-size:13px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">Alex's Corner</div>
+      <button class="btn-primary" style="width:100%;background:var(--sea);border-color:var(--sea);" onclick="openGainsList()">🐧 Alex's Gain List</button>
+    </div>
+  </div>
+
+  <div class="day-card" style="margin-bottom:16px;">
+    <div style="padding:14px;">
       <div style="font-size:13px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">Lauren's Corner</div>
       <button class="btn-primary" style="width:100%;background:#a78bfa;border-color:#a78bfa;" onclick="openLaurenList()">🦓 Lauren's Secret Meal List</button>
     </div>
@@ -881,6 +926,46 @@
       </div>
     </div>
     <div id="laurenMealList"></div>
+  </div>
+</div>
+
+<!-- ALEX'S GAIN LIST OVERLAY -->
+<div id="gainsOverlay" style="display:none;position:fixed;inset:0;background:var(--bg);z-index:200;overflow-y:auto;padding-bottom:80px;">
+  <div style="display:flex;align-items:center;gap:12px;padding:16px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg);z-index:1;">
+    <button onclick="closeGainsList()" style="background:none;border:none;color:var(--text);cursor:pointer;font-size:20px;padding:4px;">←</button>
+    <div>
+      <div style="font-size:17px;font-weight:800;color:var(--sea);">🐧 Alex's Gain List</div>
+      <div style="font-size:12px;color:var(--sub);">Shakes, snacks, nuts, anything to bulk up.</div>
+    </div>
+  </div>
+  <div style="padding:16px;">
+    <div class="day-card" style="margin-bottom:16px;">
+      <div style="padding:14px;">
+        <div class="form-group" style="margin-bottom:10px;">
+          <label class="form-label">Type</label>
+          <div class="cook-row" id="gainTypeRow">
+            <div class="cook-pill" data-type="Shake" onclick="selectGainType('Shake')">🥤 Shake</div>
+            <div class="cook-pill" data-type="Snack" onclick="selectGainType('Snack')">🍪 Snack</div>
+            <div class="cook-pill" data-type="Nuts" onclick="selectGainType('Nuts')">🥜 Nuts</div>
+            <div class="cook-pill" data-type="Meal" onclick="selectGainType('Meal')">🍽️ Meal</div>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:10px;">
+          <label class="form-label">Name</label>
+          <input class="form-input" id="gainNameInput" placeholder="e.g. Peanut butter banana shake..." />
+        </div>
+        <div class="form-group" style="margin-bottom:10px;">
+          <label class="form-label">Calories (optional)</label>
+          <input class="form-input" id="gainKcalInput" type="number" inputmode="numeric" placeholder="e.g. 820" />
+        </div>
+        <div class="form-group" style="margin-bottom:10px;">
+          <label class="form-label">Notes</label>
+          <input class="form-input" id="gainNotesInput" placeholder="Optional notes..." />
+        </div>
+        <button class="btn-primary" style="width:100%;background:var(--sea);border-color:var(--sea);" onclick="addGainItem()">Add item</button>
+      </div>
+    </div>
+    <div id="gainsList"></div>
   </div>
 </div>
 
@@ -1666,6 +1751,81 @@ async function addLaurenMeal() {
 async function deleteLaurenMeal(id) {
   await db.collection('lauren_meals').doc(id).delete();
   loadLaurenMeals();
+}
+
+// ── ALEX'S GAIN LIST ─────────────────────────────────────────────────────
+const GAIN_ICONS = { Shake: '🥤', Snack: '🍪', Nuts: '🥜', Meal: '🍽️' };
+let gainType = 'Shake';
+
+function openGainsList() {
+  document.getElementById('gainsOverlay').style.display = 'block';
+  selectGainType(gainType);
+  loadGains();
+}
+
+function closeGainsList() {
+  document.getElementById('gainsOverlay').style.display = 'none';
+}
+
+function selectGainType(type) {
+  gainType = type;
+  document.querySelectorAll('#gainTypeRow .cook-pill').forEach(el => {
+    el.classList.toggle('active-gain', el.dataset.type === type);
+  });
+}
+
+function loadGains() {
+  const container = document.getElementById('gainsList');
+  container.innerHTML = '<div class="empty-state"><p>Loading...</p></div>';
+  db.collection('alex_gains').orderBy('createdAt', 'asc').get().then(snap => {
+    if (snap.empty) {
+      container.innerHTML = '<div class="empty-state"><div class="icon">🐧</div><p>No items yet. Add your first one!</p></div>';
+      return;
+    }
+    container.innerHTML = '';
+    snap.forEach(doc => {
+      const d = doc.data();
+      const el = document.createElement('div');
+      el.className = 'day-card';
+      el.style.marginBottom = '10px';
+      el.innerHTML = `
+        <div style="padding:12px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
+          <div>
+            <div style="font-weight:700;color:var(--text);font-size:15px;">${GAIN_ICONS[d.type] || '🐧'} ${d.name}</div>
+            <div style="margin-top:5px;display:flex;gap:6px;flex-wrap:wrap;">
+              ${d.kcal ? `<span class="gain-badge">${d.kcal} cal</span>` : ''}
+            </div>
+            ${d.notes ? `<div style="font-size:13px;color:var(--sub);margin-top:5px;">${d.notes}</div>` : ''}
+          </div>
+          <button onclick="deleteGainItem('${doc.id}')" style="background:none;border:none;color:var(--sub);cursor:pointer;font-size:18px;padding:0;flex-shrink:0;">×</button>
+        </div>`;
+      container.appendChild(el);
+    });
+  });
+}
+
+async function addGainItem() {
+  const name = document.getElementById('gainNameInput').value.trim();
+  if (!name) return;
+  const kcal = parseInt(document.getElementById('gainKcalInput').value, 10) || null;
+  const notes = document.getElementById('gainNotesInput').value.trim();
+  await db.collection('alex_gains').add({
+    type: gainType,
+    name,
+    kcal,
+    notes,
+    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+  });
+  document.getElementById('gainNameInput').value = '';
+  document.getElementById('gainKcalInput').value = '';
+  document.getElementById('gainNotesInput').value = '';
+  loadGains();
+  showToast('Added to gain list 🐧');
+}
+
+async function deleteGainItem(id) {
+  await db.collection('alex_gains').doc(id).delete();
+  loadGains();
 }
 
 // ── TOAST ─────────────────────────────────────────────────────────────────
