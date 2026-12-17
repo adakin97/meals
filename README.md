@@ -6,10 +6,11 @@ A shared weekly meal planner for Alex and Lauren.
 
 ## Features
 
-- Weekly planner — assign a meal to each day and who's cooking
-- Meals library — save meals with their ingredients
-- Real-time sync — changes appear instantly on both devices
-- Mobile-friendly — add to home screen for app-like experience
+- Weekly menu written by the chef; Lauren suggests which night each dish goes on
+- Requests: meal ideas and notes ("more veg") for the chef
+- Library of dishes with ingredients, links and ratings from both of us
+- Shopping list built from the menu, synced ticks
+- Real-time sync, light and dark themes, add to home screen
 
 ## Stack
 

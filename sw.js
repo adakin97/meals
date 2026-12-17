@@ -1,4 +1,4 @@
-const CACHE = 'meals-v1';
+const CACHE = 'meals-v2';
 
 self.addEventListener('install', () => self.skipWaiting());
 

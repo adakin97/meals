@@ -1,6 +1,6 @@
 # Meals -- Project Context
 
-> **Last updated:** 2026-04-14
+> **Last updated:** 2026-12-17
 > **Purpose:** Persistent context for Claude to read when resuming work on this project.
 
 ---
@@ -27,82 +27,40 @@ Shared weekly meal planner for Alex and Lauren. Single-file web app hosted on Gi
 
 ---
 
-## Features
+## How it works now (v2, 17 Dec 2026)
 
-- **Weekly planner** -- assign meals to each day (Mon-Sun), navigate between weeks
-- **Cook assignment** -- select Alex, Lauren, or Together per day; cook badge shown in day header
-- **Meals library** -- add/edit/delete meals with ingredients, source, and notes
-- **Collapsible week groups** -- Meals tab groups meals by week; current week expanded by default, previous weeks collapsed; click header to toggle
-- **Lauren's Secret Meal List** -- full-screen overlay in Other tab; purple theme; Lauren can add meals with name, source, and notes; stored in `lauren_meals` Firestore collection; separate from main meals library
-- **Alex's Gain List** -- full-screen overlay in Other tab, mirrors Lauren's pattern; sky-blue theme; type pills (Shake/Snack/Nuts/Meal) plus name, optional calories, notes; stored in `alex_gains` Firestore collection
-- **Planner dropdown grouped** -- meal picker separates "Added this week" from "Previous weeks" via optgroups
-- **Dual star ratings** -- separate 1-5 star ratings for Alex and Lauren; averaged rating shown in card header
-- **Source field** -- text or URL per meal; URLs are clickable directly from the Meals tab header (stopPropagation)
-- **Notes field** -- free text for tips, variations, etc.
-- **Ingredients** -- expandable ingredient list per day in planner view
-- **Real-time sync** -- Firestore onSnapshot listeners, changes appear instantly on both devices
-- **Daily wallpaper** -- rotates through 14 curated mountain/landscape Unsplash photos, one per day
-- **Frosted glass UI** -- header and nav bar have backdrop-filter blur; cards are semi-transparent
-- **Mobile-friendly** -- add to home screen with penguin+zebra app icon
-- **Shop tab** -- auto-populated ingredient list from planned meals; manual item entry; per-item check-off (local state)
-- **Day notes** -- free-text input per day in planner for reminders/context
-- **Dark/light mode toggle** -- button in header; preference persisted in localStorage
-- **Service worker** -- network-first caching via `sw.js`; PWA updates automatically on next open
+Alex is the chef. Each week has a **menu** (a list of dishes, not a day-by-day plan). Lauren reads it, suggests nights, sends meal ideas and notes.
 
----
-
-## Theme
-
-- **Alex = Penguin**: black background + orange belly text (#1e272e / #f5a623)
-- **Lauren = Zebra**: black background + subtle white stripe pattern (#2d3436)
-- **Together**: split gradient (half penguin, half zebra)
-- **Overall palette**: cool blue-grey tones (--bg: #f0f4f8)
-- **App icon**: penguin + zebra emoji on dark background (icon-180.png, icon-32.png)
+- **Identity:** first open asks "Who's this?" (Alex or Lauren), stored in localStorage `mealsWho`; changeable in Settings (avatar, top right). No login.
+- **Menu tab:** week nav, 7-day strip, menu card with Alex's note for Lauren, dishes grouped by night then "Any night this week". Alex taps a day chip to set the night; Lauren tapping a day stores a *suggestion* (dashed purple), which Alex accepts per dish or with "Accept all". Mark cooked, then rate. Open notes from Lauren show under the menu.
+- **Requests tab:** Lauren sends meal ideas (name, link, notes) or notes (quick chips: More veg, Something lighter...). Alex: idea to This week / Later (library) / Pass; note to Noted or Reply. Badge on the tab for Alex shows open count.
+- **Library tab:** search (names and ingredients), sort Favourites / A to Z / Newest, dual ratings, add to the viewed week, edit, delete (with undo).
+- **Shop tab:** ingredients from the week's menu plus extras; ticks are synced in Firestore now.
+- **Settings sheet:** who you are, theme (Auto/Light/Dark, key `mealsTheme2`), Alex's gain list, app feedback.
+- **Look:** warm "bistro menu" design, Fraunces serif headings, cream paper / dark ink themes, tomato (Alex) and plum (Lauren) accents, floating pill tab bar, bottom sheets, undo toasts.
+- **Test mode:** `index.html?local` swaps Firestore for a localStorage stand-in seeded with sample dishes (the API key only works on adakin97.github.io). Headless test: `scratchpad` Playwright script pattern, phone viewport 390x844.
 
 ---
 
 ## Firestore Structure
 
+Shared project `meals-app-59b5d` also holds Peripatos collections (`peripatos_*`); leave them alone.
+
 ```
-meals (collection)
-  {mealId} (document)
-    name: string
-    ingredients: string[]
-    source: string
-    notes: string
-    ratingAlex: number (0-5)
-    ratingLauren: number (0-5)
-    rating: number (legacy, migrated to ratingAlex on read)
-    createdAt: timestamp
-    updatedAt: timestamp
-
-planner (collection)
-  {weekKey} (document, e.g. "2026-W12")
-    mon: { mealId, mealName, cook, note }
-    tue: { mealId, mealName, cook, note }
-    ...
-
-shop (collection)
-  {weekKey} (document, e.g. "2026-W12")
-    items: string[]   -- manually added shop items
-
-lauren_meals (collection)
-  {docId} (document)
-    name: string
-    source: string
-    notes: string
-    createdAt: timestamp
-
-alex_gains (collection)
-  {docId} (document)
-    type: string   -- 'Shake' | 'Snack' | 'Nuts' | 'Meal'
-    name: string
-    kcal: number | null
-    notes: string
-    createdAt: timestamp
+menu/{weekKey}           -- NEW, the week's menu
+  chefNote: string
+  items: { [itemId]: { name, mealId, day: ''|'mon'..'sun', sugDay, sugBy, cooked, order, note?, fromIdea? } }
+  from: 'planner'        -- set when migrated from the old planner doc
+meals/{id}               -- library: name, ingredients[], source, notes, ratingAlex, ratingLauren, createdAt, updatedAt
+lauren_meals/{id}        -- meal ideas: name, source, notes, createdAt, by, status: new|menu|library|declined, mealId?, doneAt?
+comments/{id}            -- NEW notes: text, from, at (ms), wk, status: open|done, reply?, replyBy?, doneAt?
+shop/{weekKey}           -- items: string[] (extras), checked: { [hashKey]: true }
+alex_gains/{id}          -- unchanged
+feedback/{id}            -- app feedback, unchanged
+planner/{weekKey}        -- LEGACY, read once per week and copied into menu/{weekKey}; no longer written
 ```
 
-Cook values: `'alex'`, `'partner'`, `'together'` -- cook pills are toggleable (click active pill to deselect)
+weekKey() is unchanged from v1 so old weeks line up.
 
 ---
 
@@ -112,7 +70,7 @@ Cook values: `'alex'`, `'partner'`, `'together'` -- cook pills are toggleable (c
 Meals/
 ├── CONTEXT.md     -- This file
 ├── README.md      -- GitHub-facing readme
-├── index.html     -- The entire app (single file)
+├── index.html     -- The entire app (single file; ?local for test mode)
 ├── sw.js          -- Service worker (network-first PWA caching)
 ├── icon-180.png   -- Apple touch icon (penguin + zebra)
 ├── icon-32.png    -- Favicon (penguin + zebra)
@@ -132,3 +90,4 @@ Meals/
 | 2026-04-08 | Added Shop tab: auto-populated from planned meal ingredients + manual item entry with real-time Firestore sync (`shop/{weekKey}`). Added per-day free-text note input in planner (stored in `planner/{weekKey}` day object). Added dark/light mode toggle in header (localStorage persistence). Fixed iOS Safari zoom-on-focus: raised font-size to 16px on `.day-note-input`, `.shop-add-row input`, and `.form-input`. Fixed meal picker dropdown right-edge cut-off. Added `sw.js` service worker (network-first) so PWA home screen icon auto-updates on push. |
 | 2026-04-14 | Collapsible week groups in Meals tab (previous weeks collapsed by default, current week expanded; chevron indicator). Renamed Feedback tab to "Other". Added Lauren's Secret Meal List: full-screen overlay with purple theme, add/delete meals (name, source, notes) stored in `lauren_meals` Firestore collection. Fixed nav tabs disappearing (missing closing `</div>` on `view-feedback` caused nav to be nested inside hidden view). Made cook pills toggleable: clicking active pill now deselects it. Fixed `clearDay()` to use `update()` with `FieldValue.delete()` instead of `set(merge:true)` for reliable field removal. |
 | 2026-08-17 | Summer aesthetic pass: added `--sun` (yellow) and `--sea` (blue) color tokens (dark + light theme), gradient accent bar under header / above nav, gradient logo text and hero titles, subtle card shadows for depth. Added Alex's Gain List: full-screen overlay in Other tab mirroring Lauren's Secret Meal List pattern, sky-blue theme, type pills (Shake/Snack/Nuts/Meal), name, optional calories (shown as a yellow badge), notes; stored in new `alex_gains` Firestore collection. Verified locally via `python -m http.server` + browser preview before pushing. Not yet committed/pushed. |
+| 2026-12-17 | v2 makeover. Alex is now in charge of meals. Replaced the day-by-day planner with a weekly menu (`menu/{weekKey}`), Lauren suggests nights and Alex accepts. Lauren's Secret Meal List became meal ideas in a new Requests tab, plus notes (`comments`) with quick chips and replies. Cook assignment and day notes dropped. Library search/sort, synced shop ticks, Settings sheet holds gain list and app feedback. New warm bistro design (Fraunces, light/dark/auto). Old planner weeks migrate on first view. Tested headless in `?local` mode (phone, light and dark, Alex and Lauren flows, no console errors). Pushed. |

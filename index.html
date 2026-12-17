@@ -1,1878 +1,1448 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Meals">
+  <meta name="theme-color" content="#f5efe4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#15120f" media="(prefers-color-scheme: dark)">
   <link rel="apple-touch-icon" href="icon-180.png">
   <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&display=swap" rel="stylesheet">
   <title>Meals</title>
   <script>
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js');
-    }
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+    (function () {
+      var t = localStorage.getItem('mealsTheme2') || 'auto';
+      var dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.classList.toggle('dark', dark);
+    })();
   </script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     :root {
-      --bg: #0a0a0a;
-      --card: #161616;
-      --accent: #c6f135;
-      --accent2: #888888;
-      --penguin: #c6f135;
-      --penguin-belly: #0a0a0a;
-      --zebra: #2a2a2a;
-      --zebra-stripe: #3a3a3a;
-      --lauren: #a78bfa;
-      --together: #fb923c;
-      --sun: #ffc93c;
-      --sea: #38bdf8;
-      --text: #ffffff;
-      --sub: #888888;
-      --border: #252525;
-      --radius: 14px;
-      --header-h: 56px;
-      --tab-h: 60px;
-      --header-bg: rgba(10,10,10,0.92);
-      --nav-bg: rgba(10,10,10,0.92);
-      --modal-bg: #1a1a1a;
+      color-scheme: light;
+      --paper: #f5efe4;
+      --paper-2: #ede4d3;
+      --card: #fffcf6;
+      --ink: #1d1915;
+      --ink-2: #574e44;
+      --ink-3: #8b8174;
+      --line: #e6dccb;
+      --line-2: #d6c9b2;
+      --tomato: #c2462e;
+      --tomato-soft: rgba(194, 70, 46, 0.10);
+      --plum: #8549ad;
+      --plum-soft: rgba(133, 73, 173, 0.10);
+      --herb: #4b7a46;
+      --herb-soft: rgba(75, 122, 70, 0.12);
+      --saffron: #b97c0c;
+      --saffron-soft: rgba(201, 138, 23, 0.13);
+      --glass: rgba(255, 252, 246, 0.74);
+      --shadow: 0 1px 2px rgba(60, 40, 20, 0.05), 0 10px 30px -14px rgba(60, 40, 20, 0.22);
+      --shadow-lg: 0 2px 6px rgba(40, 25, 10, 0.06), 0 24px 60px -20px rgba(40, 25, 10, 0.35);
+      --r: 20px;
+      --serif: 'Fraunces', 'Iowan Old Style', Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+      --top-h: 58px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html.dark {
+      color-scheme: dark;
+      --paper: #15120f;
+      --paper-2: #1d1915;
+      --card: #211c17;
+      --ink: #f3ece0;
+      --ink-2: #c6bba9;
+      --ink-3: #8f8576;
+      --line: #322b23;
+      --line-2: #463d32;
+      --tomato: #ec7a5f;
+      --tomato-soft: rgba(236, 122, 95, 0.13);
+      --plum: #bf97e6;
+      --plum-soft: rgba(191, 151, 230, 0.13);
+      --herb: #93be82;
+      --herb-soft: rgba(147, 190, 130, 0.14);
+      --saffron: #e8b553;
+      --saffron-soft: rgba(232, 181, 83, 0.14);
+      --glass: rgba(33, 28, 23, 0.74);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 30px -14px rgba(0, 0, 0, 0.6);
+      --shadow-lg: 0 2px 6px rgba(0, 0, 0, 0.3), 0 24px 60px -20px rgba(0, 0, 0, 0.8);
     }
 
-    body.light {
-      --bg: #f2f2f7;
-      --card: #ffffff;
-      --accent: #5a9200;
-      --penguin: #5a9200;
-      --penguin-belly: #ffffff;
-      --lauren: #6d28d9;
-      --together: #c2560a;
-      --sun: #e8a415;
-      --sea: #0284c7;
-      --text: #111111;
-      --sub: #666666;
-      --border: #e0e0e0;
-      --header-bg: rgba(242,242,247,0.92);
-      --nav-bg: rgba(255,255,255,0.92);
-      --modal-bg: #f9f9f9;
-    }
-
-    .theme-toggle {
-      background: none; border: none; cursor: pointer;
-      font-size: 18px; padding: 6px; border-radius: 8px;
-      line-height: 1; flex-shrink: 0;
-    }
-    .theme-toggle:active { background: var(--border); }
-
+    html { background: var(--paper); }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.45;
+      color: var(--ink);
       background:
-        radial-gradient(ellipse 900px 650px at 10% -5%, rgba(255, 201, 60, 0.16), transparent 60%),
-        radial-gradient(ellipse 900px 750px at 105% 30%, rgba(56, 189, 248, 0.16), transparent 60%),
-        radial-gradient(ellipse 700px 600px at 0% 90%, rgba(56, 189, 248, 0.08), transparent 65%),
-        var(--bg);
+        radial-gradient(1200px 600px at 100% -10%, var(--saffron-soft), transparent 60%),
+        radial-gradient(900px 500px at -20% 30%, var(--tomato-soft), transparent 60%),
+        var(--paper);
       background-attachment: fixed;
-      color: var(--text);
       min-height: 100dvh;
-      padding-bottom: calc(var(--tab-h) + env(safe-area-inset-bottom) + 12px);
-      padding-top: calc(var(--header-h) + env(safe-area-inset-top) + 8px);
+      padding-top: calc(var(--top-h) + env(safe-area-inset-top));
+      padding-bottom: calc(env(safe-area-inset-bottom) + 104px);
+      -webkit-font-smoothing: antialiased;
     }
-
-    body.light {
-      background:
-        radial-gradient(ellipse 900px 650px at 10% -5%, rgba(232, 164, 21, 0.10), transparent 60%),
-        radial-gradient(ellipse 900px 750px at 105% 30%, rgba(2, 132, 199, 0.09), transparent 60%),
-        radial-gradient(ellipse 700px 600px at 0% 90%, rgba(2, 132, 199, 0.06), transparent 65%),
-        var(--bg);
-      background-attachment: fixed;
+    body::before {
+      content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.35;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.35 0 0 0 0 0.25 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
+    body.locked { overflow: hidden; }
+    button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+    input, textarea { font: inherit; color: inherit; }
+    a { color: inherit; }
+    svg { display: block; }
 
-    /* HEADER */
-    header {
-      position: fixed;
-      top: 0; left: 0; right: 0;
-      height: calc(var(--header-h) + env(safe-area-inset-top));
-      padding-top: env(safe-area-inset-top);
-      background: var(--header-bg);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-left: 16px;
-      padding-right: 16px;
-      z-index: 100;
+    /* TOP BAR */
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 60;
+      height: calc(var(--top-h) + env(safe-area-inset-top));
+      padding: env(safe-area-inset-top) 18px 0;
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--glass);
+      backdrop-filter: blur(18px) saturate(1.5); -webkit-backdrop-filter: blur(18px) saturate(1.5);
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.2s;
     }
-
-    header h1 {
-      font-size: 18px; font-weight: 800; letter-spacing: -0.3px;
-      background: linear-gradient(90deg, var(--sun), var(--sea));
-      -webkit-background-clip: text; background-clip: text; color: transparent;
+    .topbar.scrolled { border-bottom-color: var(--line); }
+    .brand { display: flex; align-items: baseline; gap: 8px; }
+    .brand-word { font-family: var(--serif); font-style: italic; font-weight: 600; font-size: 25px; letter-spacing: -0.5px; font-variation-settings: 'opsz' 72; }
+    .brand-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--tomato); transform: translateY(-2px); }
+    .me-btn {
+      width: 38px; height: 38px; border-radius: 50%;
+      display: grid; place-items: center; font-size: 19px;
+      background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow);
+      position: relative;
     }
+    .me-btn.alex { box-shadow: 0 0 0 2px var(--tomato-soft), var(--shadow); }
+    .me-btn.lauren { box-shadow: 0 0 0 2px var(--plum-soft), var(--shadow); }
 
-    header::after {
-      content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
-      background: linear-gradient(90deg, var(--sun), var(--sea)); opacity: 0.85;
+    /* LAYOUT */
+    main { position: relative; z-index: 1; max-width: 640px; margin: 0 auto; padding: 8px 16px 0; }
+    .view { display: none; }
+    .view.on { display: block; animation: rise 0.45s var(--ease); }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+    .v-head { padding: 14px 4px 18px; }
+    .kicker { font-size: 11.5px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--ink-3); }
+    .v-title { font-family: var(--serif); font-weight: 560; font-size: 38px; line-height: 1.05; letter-spacing: -1px; margin-top: 4px; font-variation-settings: 'opsz' 120; }
+    .v-title em { font-style: italic; color: var(--tomato); font-weight: 500; }
+    .v-sub { color: var(--ink-2); margin-top: 6px; font-size: 14.5px; }
+
+    /* WEEK NAV */
+    .weeknav { display: flex; align-items: center; gap: 6px; margin-top: 12px; }
+    .weeknav .wk { flex: 1; min-width: 0; }
+    .wk-t { font-family: var(--serif); font-size: 38px; font-weight: 560; letter-spacing: -1px; line-height: 1.05; font-variation-settings: 'opsz' 120; }
+    .wk-d { color: var(--ink-2); font-size: 14px; margin-top: 3px; display: flex; gap: 8px; align-items: center; }
+    .wk-today { font-size: 12px; font-weight: 700; color: var(--tomato); padding: 2px 8px; border-radius: 99px; background: var(--tomato-soft); }
+    .ib {
+      width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+      background: var(--card); border: 1px solid var(--line); color: var(--ink-2);
+      transition: transform 0.15s var(--ease), background 0.15s;
+      flex-shrink: 0;
     }
+    .ib:active { transform: scale(0.92); background: var(--paper-2); }
+    .ib svg { width: 18px; height: 18px; }
 
-    nav::before {
-      content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px;
-      background: linear-gradient(90deg, var(--sea), var(--sun)); opacity: 0.85;
+    /* WEEK STRIP */
+    .strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 4px 0 16px; }
+    .sd {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      padding: 9px 0 8px; border-radius: 14px;
+      background: var(--card); border: 1px solid var(--line);
+      transition: transform 0.15s var(--ease);
     }
-    header .week-nav { display: flex; align-items: center; gap: 8px; }
-    header .week-nav button {
-      background: none; border: none; font-size: 20px; cursor: pointer;
-      color: var(--accent); padding: 4px 8px; border-radius: 8px;
+    .sd:active { transform: scale(0.94); }
+    .sd-l { font-size: 10.5px; font-weight: 700; letter-spacing: 0.8px; color: var(--ink-3); text-transform: uppercase; }
+    .sd-n { font-family: var(--serif); font-size: 19px; font-weight: 560; line-height: 1; }
+    .sd-dots { display: flex; gap: 3px; height: 6px; margin-top: 2px; }
+    .sd-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--tomato); }
+    .sd-dots i.sug { background: transparent; border: 1.5px dashed var(--plum); }
+    .sd-dots i.done { background: var(--herb); }
+    .sd.today { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+    .sd.today .sd-l { color: var(--paper); opacity: 0.7; }
+    .sd.past .sd-n { opacity: 0.45; }
+
+    /* MENU CARD */
+    .menu-card {
+      position: relative;
+      background: var(--card); border-radius: var(--r); box-shadow: var(--shadow-lg);
+      border: 1px solid var(--line);
+      padding: 26px 18px 8px;
     }
-    header .week-nav button:active { background: var(--border); }
-    header .week-label { font-size: 13px; color: var(--sub); font-weight: 500; min-width: 80px; text-align: center; }
-
-    /* TABS */
-    nav {
-      position: fixed;
-      bottom: 0; left: 0; right: 0;
-      height: calc(var(--tab-h) + env(safe-area-inset-bottom));
-      padding-bottom: env(safe-area-inset-bottom);
-      background: var(--nav-bg);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      display: flex;
-      z-index: 100;
+    .menu-card::before {
+      content: ''; position: absolute; inset: 7px; border-radius: calc(var(--r) - 6px);
+      border: 1px solid var(--line); pointer-events: none;
     }
+    .mc-top { text-align: center; padding: 0 10px 14px; position: relative; }
+    .mc-kicker { font-size: 10.5px; font-weight: 700; letter-spacing: 2.2px; text-transform: uppercase; color: var(--ink-3); }
+    .mc-title { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 46px; letter-spacing: -1px; line-height: 1.1; margin-top: 4px; font-variation-settings: 'opsz' 144; }
+    .mc-rule { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--line-2); margin: 6px 0 2px; }
+    .mc-rule::before, .mc-rule::after { content: ''; height: 1px; width: 54px; background: currentColor; }
+    .mc-rule span { width: 5px; height: 5px; transform: rotate(45deg); background: var(--tomato); }
+    .mc-note { font-family: var(--serif); font-style: italic; font-size: 16px; color: var(--ink-2); margin-top: 10px; line-height: 1.5; white-space: pre-wrap; }
+    .mc-note-btn { margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--tomato); }
+    .mc-empty { text-align: center; padding: 10px 16px 26px; color: var(--ink-2); }
+    .mc-empty p { font-family: var(--serif); font-style: italic; font-size: 17px; margin-bottom: 14px; }
 
-    nav button {
-      flex: 1; background: none; border: none; cursor: pointer;
-      display: flex; flex-direction: column; align-items: center;
-      justify-content: center; gap: 3px;
-      font-size: 10px; font-weight: 600; color: var(--sub);
-      text-transform: uppercase; letter-spacing: 0.5px;
-      transition: color 0.15s;
+    .group-l {
+      display: flex; align-items: center; gap: 10px; margin: 6px 4px 2px;
+      font-size: 10.5px; font-weight: 700; letter-spacing: 1.8px; text-transform: uppercase; color: var(--ink-3);
     }
+    .group-l::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 
-    nav button.active { color: var(--accent); }
-    nav button svg { width: 22px; height: 22px; stroke-width: 1.8; }
-
-    /* VIEWS */
-    .view { display: none; padding: 16px; padding-top: 24px; }
-    .view.active { display: block; }
-
-    /* PLANNER */
-    .day-card {
-      background: var(--card);
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      margin-bottom: 12px;
-      overflow: hidden;
-      box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+    .dish { border-top: 1px solid var(--line); position: relative; }
+    .dish:first-child { border-top: none; }
+    .dish-main { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 14px 4px; }
+    .dish-day {
+      width: 44px; flex-shrink: 0; text-align: center;
+      font-size: 11px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase;
+      color: var(--tomato); padding: 6px 0; border-radius: 10px; background: var(--tomato-soft);
     }
+    .dish-day.any { color: var(--ink-3); background: transparent; border: 1px dashed var(--line-2); }
+    .dish-text { flex: 1; min-width: 0; }
+    .dish-name { display: block; font-family: var(--serif); font-size: 20px; font-weight: 500; line-height: 1.2; letter-spacing: -0.2px; font-variation-settings: 'opsz' 36; }
+    .dish-sub { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: 4px; font-size: 12.5px; color: var(--ink-3); }
+    .sug-tag { color: var(--plum); font-weight: 650; }
+    .dish-tick { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; }
+    .dish.done .dish-tick { background: var(--herb); color: var(--card); }
+    .dish-tick svg { width: 15px; height: 15px; }
+    .dish.done .dish-name { color: var(--ink-3); }
+    .dish.done .dish-day { background: var(--herb-soft); color: var(--herb); }
+    .chev { color: var(--ink-3); transition: transform 0.25s var(--ease); }
+    .chev svg { width: 16px; height: 16px; }
+    .dish.open .chev { transform: rotate(180deg); }
 
-    .day-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--border);
+    .dish-more { padding: 0 4px 16px 62px; animation: rise 0.3s var(--ease); }
+    .dish-inline { padding: 0 4px 14px 62px; }
+    .mini-l { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--ink-3); margin: 12px 0 7px; }
+    .mini-l:first-child { margin-top: 0; }
+
+    .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+    .dchip {
+      display: flex; flex-direction: column; align-items: center; padding: 6px 0 5px;
+      border-radius: 11px; border: 1px solid var(--line); background: var(--paper);
+      transition: transform 0.15s var(--ease), background 0.15s;
     }
+    .dchip:active { transform: scale(0.9); }
+    .dchip b { font-size: 11px; font-weight: 750; letter-spacing: 0.4px; }
+    .dchip i { font-style: normal; font-size: 10.5px; color: var(--ink-3); }
+    .dchip.set { background: var(--tomato); border-color: var(--tomato); color: #fff; }
+    .dchip.set i { color: rgba(255, 255, 255, 0.8); }
+    .dchip.sug { border: 1.5px dashed var(--plum); background: var(--plum-soft); color: var(--plum); }
+    .dchip.past { opacity: 0.5; }
 
-    .day-name {
-      font-weight: 700;
-      font-size: 15px;
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag { font-size: 13px; padding: 4px 11px; border-radius: 99px; background: var(--paper); border: 1px solid var(--line); }
+    .note-box { font-size: 14px; color: var(--ink-2); background: var(--paper); border-radius: 12px; padding: 10px 12px; white-space: pre-wrap; }
+
+    .row-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      font-size: 14.5px; font-weight: 650; padding: 12px 18px; border-radius: 99px;
+      background: var(--ink); color: var(--paper); text-decoration: none;
+      transition: transform 0.15s var(--ease), opacity 0.15s;
     }
+    .btn:active { transform: scale(0.96); }
+    .btn svg { width: 17px; height: 17px; }
+    .btn.full { width: 100%; }
+    .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line-2); }
+    .btn.tomato { background: var(--tomato); color: #fff; }
+    .btn.plum { background: var(--plum); color: #fff; }
+    .btn.herb { background: var(--herb); color: #fff; }
+    .btn.sm { font-size: 13px; padding: 8px 13px; }
+    .btn.sm svg { width: 15px; height: 15px; }
+    .btn.soft { background: var(--paper); color: var(--ink); border: 1px solid var(--line); }
+    .btn.soft.on { background: var(--herb-soft); color: var(--herb); border-color: transparent; }
+    .btn.danger { background: transparent; color: var(--tomato); border: 1px solid var(--tomato-soft); }
+    .btn.plum-soft { background: var(--plum-soft); color: var(--plum); }
 
-    .day-name.today { color: var(--accent); }
+    .cta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0; }
 
-    .day-date { font-size: 12px; color: var(--sub); }
+    /* ASKS PANEL */
+    .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px; }
+    .panel-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .panel-t { font-family: var(--serif); font-size: 19px; font-weight: 560; }
+    .link-btn { font-size: 13px; font-weight: 650; color: var(--tomato); }
+    .ask-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .ask-chip { font-size: 13.5px; padding: 6px 12px; border-radius: 99px; background: var(--saffron-soft); color: var(--ink); text-align: left; }
+    .ask-chip.idea { background: var(--plum-soft); }
 
-    .day-body { padding: 12px 14px; }
+    /* STARS */
+    .stars { display: inline-flex; gap: 2px; }
+    .star { font-size: 22px; line-height: 1; color: var(--line-2); padding: 2px; transition: transform 0.15s var(--ease); }
+    .star.on { color: var(--saffron); }
+    .star:active { transform: scale(1.25); }
+    .stars-ro { color: var(--saffron); letter-spacing: 1px; font-size: 12px; }
+    .rate-row { display: flex; align-items: center; gap: 10px; }
+    .rate-row .who { width: 64px; font-size: 13px; font-weight: 650; color: var(--ink-2); }
 
-    .meal-select-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
+    /* FORMS */
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 11.5px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--ink-3); margin-bottom: 6px; }
+    .inp {
+      width: 100%; font-size: 16px; padding: 12px 14px; border-radius: 14px;
+      background: var(--paper); border: 1px solid var(--line); outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
+    .inp:focus { border-color: var(--ink-3); box-shadow: 0 0 0 4px var(--paper-2); }
+    textarea.inp { resize: vertical; min-height: 84px; line-height: 1.45; }
+    .inp::placeholder { color: var(--ink-3); opacity: 0.8; }
+    .search { position: relative; }
+    .search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 17px; height: 17px; color: var(--ink-3); }
+    .search .inp { padding-left: 40px; background: var(--card); }
 
-    .meal-picker {
-      flex: 1;
-      min-width: 0;
-      width: 0;
-      background: var(--bg);
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 36px 8px 12px;
-      font-size: 14px;
-      color: var(--text);
-      cursor: pointer;
-      appearance: none;
-      -webkit-appearance: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 14px center;
+    .seg { display: flex; padding: 4px; border-radius: 99px; background: var(--paper-2); gap: 2px; }
+    .seg button { flex: 1; padding: 8px 10px; border-radius: 99px; font-size: 13.5px; font-weight: 650; color: var(--ink-2); transition: background 0.2s, color 0.2s; }
+    .seg button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+
+    .quick { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+    .quick button { font-size: 13.5px; padding: 7px 12px; border-radius: 99px; border: 1px solid var(--line-2); color: var(--ink-2); transition: transform 0.15s var(--ease); }
+    .quick button:active { transform: scale(0.94); }
+    .quick button.on { background: var(--saffron-soft); border-color: transparent; color: var(--ink); }
+
+    /* REQUESTS */
+    .req {
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--r);
+      padding: 14px 16px; margin-bottom: 10px; box-shadow: var(--shadow);
     }
+    .req-top { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .pill { font-size: 10.5px; font-weight: 750; letter-spacing: 1px; text-transform: uppercase; padding: 3px 9px; border-radius: 99px; }
+    .pill.idea { background: var(--plum-soft); color: var(--plum); }
+    .pill.note { background: var(--saffron-soft); color: var(--saffron); }
+    .pill.ok { background: var(--herb-soft); color: var(--herb); }
+    .pill.no { background: var(--paper-2); color: var(--ink-3); }
+    .req-meta { margin-left: auto; font-size: 12px; color: var(--ink-3); display: flex; align-items: center; gap: 6px; }
+    .req-name { font-family: var(--serif); font-size: 19px; font-weight: 500; line-height: 1.25; }
+    .req-text { font-size: 15px; line-height: 1.5; white-space: pre-wrap; }
+    .req-src { font-size: 13px; color: var(--tomato); margin-top: 3px; display: inline-block; text-decoration: none; word-break: break-all; }
+    .req-notes { font-size: 14px; color: var(--ink-2); margin-top: 4px; white-space: pre-wrap; }
+    .reply { margin-top: 10px; padding: 9px 12px; border-radius: 12px; background: var(--tomato-soft); font-size: 14px; }
+    .reply b { font-weight: 700; color: var(--tomato); }
+    .x-btn { color: var(--ink-3); padding: 4px; border-radius: 8px; }
+    .x-btn svg { width: 16px; height: 16px; }
+    .fold { display: flex; align-items: center; gap: 8px; width: 100%; padding: 12px 4px; font-size: 13px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--ink-3); }
+    .fold .chev { margin-left: auto; }
+    .fold.open .chev { transform: rotate(180deg); }
 
-    .meal-picker:focus { outline: none; border-color: var(--accent); }
-
-    .clear-btn {
-      background: none; border: none; cursor: pointer;
-      color: var(--sub); font-size: 18px; padding: 4px;
-      line-height: 1; border-radius: 6px;
+    /* LIBRARY */
+    .lib-tools { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+    .meal {
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--r);
+      margin-bottom: 10px; box-shadow: var(--shadow); overflow: hidden;
     }
-
-    .clear-btn:active { background: var(--border); }
-
-    .cook-row {
-      display: flex;
-      gap: 6px;
-    }
-
-    .cook-pill {
-      flex: 1;
-      padding: 7px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: transparent;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--sub);
-      cursor: pointer;
-      text-align: center;
-      transition: all 0.15s;
-    }
-
-    .cook-pill.active-alex {
-      background: rgba(198, 241, 53, 0.1);
-      border-color: var(--penguin);
-      color: var(--penguin);
-    }
-
-    .cook-pill.active-partner {
-      background: rgba(167, 139, 250, 0.1);
-      border-color: var(--lauren);
-      color: var(--lauren);
-    }
-
-    .cook-pill.active-together {
-      background: rgba(251, 146, 60, 0.1);
-      border-color: var(--together);
-      color: var(--together);
-    }
-
-    .cook-pill.active-gain {
-      background: rgba(56, 189, 248, 0.12);
-      border-color: var(--sea);
-      color: var(--sea);
-    }
-
-    .gain-badge {
-      display: inline-block;
-      background: rgba(255, 201, 60, 0.14);
-      border: 1px solid rgba(255, 201, 60, 0.4);
-      border-radius: 20px;
-      padding: 2px 9px;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--sun);
-    }
-
-    .ingredients-toggle {
-      margin-top: 10px;
-      font-size: 12px;
-      color: var(--accent);
-      cursor: pointer;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .ingredients-toggle.hidden { display: none; }
-
-    .ingredients-list {
-      margin-top: 8px;
-      padding: 10px 12px;
-      background: var(--bg);
-      border-radius: 10px;
-      font-size: 13px;
-      color: var(--sub);
-      line-height: 1.7;
-    }
-
-    .ingredients-list.hidden { display: none; }
-
-    .no-meal { font-size: 13px; color: var(--sub); font-style: italic; }
-
-    /* MEALS LIBRARY */
-    .section-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-
-    .section-title { font-size: 16px; font-weight: 700; }
-
-    .add-btn {
-      background: var(--penguin);
-      color: var(--penguin-belly);
-      border: none;
-      border-radius: 10px;
-      padding: 8px 16px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .add-btn:active { opacity: 0.85; }
-
-    .meal-card {
-      background: var(--card);
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      margin-bottom: 12px;
-      overflow: hidden;
-      box-shadow: 0 2px 12px rgba(0,0,0,0.18);
-    }
-
-    .meal-card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px 14px;
-      cursor: pointer;
-    }
-
-    .meal-card-name {
-      font-weight: 600;
-      font-size: 15px;
-    }
-
-    .meal-card-meta {
-      font-size: 12px;
-      color: var(--sub);
-      margin-top: 2px;
-    }
-
-    .meal-card-actions {
-      display: flex;
-      gap: 6px;
-    }
-
-    .icon-btn {
-      background: none;
-      border: none;
-      cursor: pointer;
-      padding: 6px;
-      border-radius: 8px;
-      color: var(--sub);
-      display: flex;
-      align-items: center;
-    }
-
-    .icon-btn:active { background: var(--border); }
-    .icon-btn.del { color: #e05c5c; }
-
-    .meal-card-body {
-      padding: 0 14px 14px;
-      display: none;
-    }
-
-    .meal-card-body.open { display: block; }
-
-    .ingredient-tag {
-      display: inline-block;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 4px 10px;
-      font-size: 12px;
-      color: var(--text);
-      margin: 3px 3px 0 0;
-    }
-
-    .meal-source {
-      font-size: 12px;
-      color: var(--accent);
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .meal-source a { color: var(--accent); text-decoration: none; }
-    .meal-source a:hover { text-decoration: underline; }
-
-    .meal-notes {
-      font-size: 13px;
-      color: var(--sub);
-      margin-top: 8px;
-      padding: 8px 10px;
-      background: var(--bg);
-      border-radius: 8px;
-      line-height: 1.5;
-    }
-
-    .star-rating {
-      display: flex;
-      gap: 4px;
-      margin-top: 4px;
-    }
-
-    .star-rating .star {
-      cursor: pointer;
-      font-size: 24px;
-      color: var(--border);
-      transition: color 0.15s;
-      background: none;
-      border: none;
-      padding: 4px;
-      -webkit-user-select: none;
-      user-select: none;
-    }
-
-    .star-rating .star.filled { color: #e8b730; }
-    .star-rating .star:active { transform: scale(1.2); }
-
-    .rating-display {
-      font-size: 12px;
-      color: #e8b730;
-      letter-spacing: 1px;
-    }
-
-    .dual-rating {
-      margin-top: 10px;
-    }
-
-    .dual-rating .rating-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 2px;
-    }
-
-    .dual-rating .rating-label {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--sub);
-      min-width: 52px;
-    }
-
-    .week-group-header {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--sub);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin: 16px 0 8px;
-      padding-bottom: 4px;
-      border-bottom: 1px solid var(--border);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      user-select: none;
-    }
-
-    .week-group-header:first-child { margin-top: 0; }
-
-    .week-group-chevron {
-      font-size: 10px;
-      transition: transform 0.2s ease;
-    }
-
-    .week-group-chevron.collapsed { transform: rotate(-90deg); }
-
-    .week-group-meals.collapsed { display: none; }
-
-    .cook-badge {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 10px;
-      border-radius: 20px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      border: 1px solid;
-    }
-
-    .cook-badge.alex {
-      background: rgba(198, 241, 53, 0.1);
-      border-color: rgba(198, 241, 53, 0.4);
-      color: var(--penguin);
-    }
-    .cook-badge.partner {
-      background: rgba(167, 139, 250, 0.1);
-      border-color: rgba(167, 139, 250, 0.4);
-      color: var(--lauren);
-    }
-    .cook-badge.together {
-      background: rgba(251, 146, 60, 0.1);
-      border-color: rgba(251, 146, 60, 0.4);
-      color: var(--together);
-    }
-
-    /* DAY NOTE */
-    .day-note-row {
-      margin-top: 10px; padding-top: 10px;
-      border-top: 1px solid var(--border);
-    }
-    .day-note-input {
-      width: 100%; padding: 7px 11px;
-      background: transparent; border: 1.5px solid var(--border);
-      border-radius: 10px; font-size: 16px; color: var(--sub);
-      outline: none; font-family: inherit;
-    }
-    .day-note-input:focus { border-color: var(--accent); color: var(--text); }
-    .day-note-input::placeholder { color: var(--border); font-style: italic; }
+    .meal-main { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 14px 16px; }
+    .meal-txt { flex: 1; min-width: 0; }
+    .meal-name { font-family: var(--serif); font-size: 19px; font-weight: 500; line-height: 1.2; }
+    .meal-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; font-size: 12.5px; color: var(--ink-3); }
+    .on-menu { color: var(--herb); font-weight: 650; }
+    .meal-body { padding: 0 16px 16px; animation: rise 0.3s var(--ease); }
+    .meal.open .chev { transform: rotate(180deg); }
+    .src-link { color: var(--tomato); text-decoration: none; font-weight: 600; }
 
     /* SHOP */
-    .shop-header {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 12px;
+    .progress { height: 6px; border-radius: 99px; background: var(--paper-2); overflow: hidden; margin: 4px 0 16px; }
+    .progress i { display: block; height: 100%; background: var(--herb); border-radius: 99px; transition: width 0.4s var(--ease); }
+    .add-row { display: flex; gap: 8px; margin-bottom: 14px; }
+    .add-row .inp { background: var(--card); }
+    .add-row .btn { flex-shrink: 0; }
+    .shop-list { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); overflow: hidden; margin-bottom: 14px; }
+    .si { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-top: 1px solid var(--line); }
+    .si:first-child { border-top: none; }
+    .si-check {
+      width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--line-2);
+      display: grid; place-items: center; flex-shrink: 0; transition: background 0.2s, border-color 0.2s;
     }
-    .shop-add-row {
-      display: flex; gap: 8px; margin-bottom: 16px;
-    }
-    .shop-add-row input {
-      flex: 1; min-width: 0;
-      padding: 9px 12px; background: var(--card);
-      border: 1.5px solid var(--border); border-radius: 10px;
-      font-size: 16px; color: var(--text); outline: none; font-family: inherit;
-    }
-    .shop-add-row input:focus { border-color: var(--accent); }
-    .shop-add-btn {
-      background: var(--accent); color: #0a0a0a; border: none;
-      border-radius: 10px; padding: 9px 16px; font-size: 14px;
-      font-weight: 700; cursor: pointer; flex-shrink: 0;
-    }
-    .shop-add-btn:active { opacity: 0.85; }
-    .shop-section-label {
-      font-size: 11px; font-weight: 700; color: var(--sub);
-      text-transform: uppercase; letter-spacing: 0.5px;
-      margin: 14px 0 8px;
-    }
-    .shop-item {
-      display: flex; align-items: center; gap: 12px;
-      padding: 11px 14px; border-radius: var(--radius);
-      background: var(--card); border: 1px solid var(--border);
-      margin-bottom: 8px; transition: opacity 0.15s;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .shop-item.checked { opacity: 0.38; }
-    .shop-check {
-      width: 22px; height: 22px; border-radius: 50%;
-      border: 2px solid var(--border); display: flex;
-      align-items: center; justify-content: center;
-      font-size: 12px; font-weight: 700; flex-shrink: 0; color: var(--accent);
-      cursor: pointer; flex-shrink: 0;
-    }
-    .shop-item.checked .shop-check {
-      background: var(--accent); border-color: var(--accent); color: #0a0a0a;
-    }
-    .shop-item-body { flex: 1; min-width: 0; cursor: pointer; }
-    .shop-item-name { font-size: 14px; font-weight: 600; }
-    .shop-item-meals { font-size: 12px; color: var(--sub); margin-top: 2px; }
-    .shop-del-btn {
-      background: none; border: none; color: var(--sub); font-size: 18px;
-      cursor: pointer; padding: 4px; line-height: 1; flex-shrink: 0;
-    }
-    .shop-del-btn:active { color: #f87171; }
+    .si-check svg { width: 14px; height: 14px; opacity: 0; color: #fff; transition: opacity 0.2s; }
+    .si.got .si-check { background: var(--herb); border-color: var(--herb); }
+    .si.got .si-check svg { opacity: 1; }
+    .si-body { flex: 1; min-width: 0; text-align: left; }
+    .si-name { font-size: 15px; font-weight: 550; transition: color 0.2s; }
+    .si.got .si-name { color: var(--ink-3); text-decoration: line-through; text-decoration-color: var(--line-2); }
+    .si-from { font-size: 12px; color: var(--ink-3); margin-top: 1px; }
 
-    /* MODAL */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.7);
-      z-index: 200;
-      align-items: flex-end;
-      justify-content: center;
+    /* EMPTY */
+    .empty { text-align: center; padding: 36px 20px; color: var(--ink-3); }
+    .empty .art { font-family: var(--serif); font-style: italic; font-size: 20px; color: var(--ink-2); margin-bottom: 6px; }
+
+    /* TAB BAR */
+    .tabbar {
+      position: fixed; z-index: 70; left: 50%; transform: translateX(-50%);
+      bottom: calc(env(safe-area-inset-bottom) + 12px);
+      width: min(440px, calc(100% - 24px));
+      display: flex; gap: 2px; padding: 5px;
+      border-radius: 99px; background: var(--glass);
+      backdrop-filter: blur(22px) saturate(1.6); -webkit-backdrop-filter: blur(22px) saturate(1.6);
+      border: 1px solid var(--line); box-shadow: var(--shadow-lg);
+    }
+    .tab {
+      flex: 1; position: relative;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      padding: 8px 0 6px; border-radius: 99px;
+      font-size: 10.5px; font-weight: 650; letter-spacing: 0.2px; color: var(--ink-3);
+      transition: background 0.25s var(--ease), color 0.25s;
+    }
+    .tab svg { width: 21px; height: 21px; }
+    .tab.on { background: var(--ink); color: var(--paper); }
+    .badge {
+      position: absolute; top: 3px; left: calc(50% + 7px);
+      min-width: 17px; height: 17px; padding: 0 5px; border-radius: 99px;
+      background: var(--tomato); color: #fff; font-size: 10.5px; font-weight: 800;
+      display: grid; place-items: center; border: 2px solid var(--card);
     }
 
-    .modal-backdrop.open { display: flex; }
-
-    .modal {
-      background: var(--modal-bg);
-      border-radius: 20px 20px 0 0;
-      border-top: 1px solid var(--border);
-      padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
-      width: 100%;
-      max-height: 90dvh;
-      overflow-y: auto;
-      animation: slideUp 0.25s ease;
+    /* SHEET */
+    .sheet-wrap {
+      position: fixed; inset: 0; z-index: 100; display: none;
+      background: rgba(20, 14, 8, 0.42);
+      backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+      align-items: flex-end; justify-content: center;
     }
-
-    @keyframes slideUp {
-      from { transform: translateY(100%); }
-      to { transform: translateY(0); }
+    .sheet-wrap.on { display: flex; animation: fade 0.25s ease; }
+    @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+    .sheet {
+      width: 100%; max-width: 640px; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain;
+      background: var(--card); border-radius: 26px 26px 0 0;
+      padding: 10px 18px calc(22px + env(safe-area-inset-bottom));
+      box-shadow: var(--shadow-lg);
+      animation: up 0.4s var(--ease);
     }
-
-    .modal-title {
-      font-size: 17px;
-      font-weight: 700;
-      margin-bottom: 16px;
+    @keyframes up { from { transform: translateY(100%); } to { transform: none; } }
+    .grabber { width: 38px; height: 5px; border-radius: 99px; background: var(--line-2); margin: 0 auto 10px; }
+    .sheet-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .sheet-t { font-family: var(--serif); font-size: 26px; font-weight: 560; letter-spacing: -0.5px; }
+    .sheet-s { font-size: 13.5px; color: var(--ink-2); margin-top: 2px; }
+    .pick {
+      display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+      padding: 12px 4px; border-top: 1px solid var(--line);
     }
-
-    .form-group {
-      margin-bottom: 14px;
+    .pick:first-child { border-top: none; }
+    .pick-t { flex: 1; min-width: 0; }
+    .pick-n { font-family: var(--serif); font-size: 17.5px; font-weight: 500; }
+    .pick-m { font-size: 12.5px; color: var(--ink-3); margin-top: 1px; }
+    .pick-add { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--paper-2); color: var(--ink); flex-shrink: 0; transition: background 0.2s; }
+    .pick-add svg { width: 16px; height: 16px; }
+    .pick.added .pick-add { background: var(--herb); color: #fff; }
+    .pick.new .pick-add { background: var(--tomato); color: #fff; }
+    .sec-l { font-size: 11px; font-weight: 750; letter-spacing: 1.4px; text-transform: uppercase; color: var(--ink-3); margin: 18px 0 2px; }
+    .menu-row { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 14px 2px; border-top: 1px solid var(--line); font-size: 15.5px; font-weight: 550; }
+    .menu-row .chev { margin-left: auto; transform: rotate(-90deg); }
+    .who-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 8px 0 6px; }
+    .who-card {
+      padding: 22px 10px 18px; border-radius: 20px; border: 1.5px solid var(--line);
+      background: var(--paper); text-align: center; transition: transform 0.15s var(--ease);
     }
-
-    .form-label {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--sub);
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      margin-bottom: 6px;
-      display: block;
-    }
-
-    .form-input {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      font-size: 16px;
-      background: var(--bg);
-      color: var(--text);
-    }
-
-    .form-input:focus { outline: none; border-color: var(--accent); }
-
-    .ingredient-input-row {
-      display: flex;
-      gap: 8px;
-    }
-
-    .ingredient-input-row .form-input { flex: 1; }
-
-    .add-ingredient-btn {
-      background: var(--penguin);
-      color: var(--penguin-belly);
-      border: none;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 20px;
-      line-height: 1;
-      cursor: pointer;
-    }
-
-    .ingredient-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 10px;
-    }
-
-    .ingredient-chip {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 5px 10px 5px 12px;
-      font-size: 13px;
-    }
-
-    .chip-remove {
-      background: none;
-      border: none;
-      cursor: pointer;
-      color: var(--sub);
-      font-size: 14px;
-      line-height: 1;
-      padding: 0;
-    }
-
-    .modal-actions {
-      display: flex;
-      gap: 10px;
-      margin-top: 20px;
-    }
-
-    .btn-primary {
-      flex: 1;
-      background: var(--penguin);
-      color: var(--penguin-belly);
-      border: none;
-      border-radius: 12px;
-      padding: 13px;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn-secondary {
-      flex: 1;
-      background: var(--bg);
-      color: var(--text);
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      padding: 13px;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-primary:active { opacity: 0.85; }
-    .btn-secondary:active { background: var(--border); }
-
-    /* EMPTY STATE */
-    .empty-state {
-      text-align: center;
-      padding: 40px 20px;
-      color: var(--sub);
-    }
-
-    .empty-state .icon { font-size: 40px; margin-bottom: 10px; }
-    .empty-state p { font-size: 14px; }
+    .who-card:active { transform: scale(0.96); }
+    .who-card .em { font-size: 42px; line-height: 1; }
+    .who-card .nm { font-family: var(--serif); font-size: 22px; font-weight: 560; margin-top: 8px; }
+    .who-card .rl { font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
+    .who-card.on.alex { border-color: var(--tomato); background: var(--tomato-soft); }
+    .who-card.on.lauren { border-color: var(--plum); background: var(--plum-soft); }
+    .chips-edit { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip-e { display: inline-flex; align-items: center; gap: 4px; font-size: 13.5px; padding: 5px 6px 5px 12px; border-radius: 99px; background: var(--paper); border: 1px solid var(--line); }
+    .chip-e button { color: var(--ink-3); padding: 0 4px; font-size: 16px; line-height: 1; }
+    .kcal { font-size: 11.5px; font-weight: 750; padding: 2px 8px; border-radius: 99px; background: var(--saffron-soft); color: var(--saffron); }
 
     /* TOAST */
     .toast {
-      position: fixed;
-      bottom: calc(var(--tab-h) + env(safe-area-inset-bottom) + 12px);
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: var(--accent);
-      color: #0a0a0a;
-      padding: 10px 18px;
-      border-radius: 20px;
-      font-size: 13px;
-      font-weight: 600;
-      opacity: 0;
-      transition: opacity 0.2s, transform 0.2s;
-      z-index: 300;
-      white-space: nowrap;
+      position: fixed; z-index: 200; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 92px);
+      transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
+      display: flex; align-items: center; gap: 14px;
+      background: var(--ink); color: var(--paper); padding: 11px 18px; border-radius: 99px;
+      font-size: 14px; font-weight: 600; box-shadow: var(--shadow-lg);
+      transition: opacity 0.25s, transform 0.35s var(--ease); white-space: nowrap; max-width: calc(100% - 32px);
     }
+    .toast.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+    .toast button { color: var(--saffron); font-weight: 750; }
 
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    /* SETTINGS */
-    .settings-row {
-      background: var(--card);
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      padding: 14px;
-      margin-bottom: 10px;
-    }
-
-    .settings-row label {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--sub);
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      display: block;
-      margin-bottom: 6px;
-    }
-
-    /* FEEDBACK */
-    .feedback-hero {
-      text-align: center;
-      padding: 28px 16px 20px;
-    }
-
-    .feedback-hero-title {
-      font-size: 26px;
-      font-weight: 800;
-      letter-spacing: -0.5px;
-      line-height: 1.2;
-      background: linear-gradient(90deg, var(--sun), var(--sea));
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-    }
-
-    .feedback-hot {
-      color: var(--accent);
-    }
-
-    .feedback-hero-sub {
-      font-size: 13px;
-      color: var(--sub);
-      margin-top: 6px;
-    }
-
-    .feedback-item {
-      background: var(--card);
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      padding: 14px;
-      margin-bottom: 10px;
-    }
-
-    .feedback-item-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 8px;
-    }
-
-    .feedback-item-date {
-      font-size: 11px;
-      color: var(--sub);
-    }
-
-    .feedback-item-text {
-      font-size: 14px;
-      color: var(--text);
-      line-height: 1.5;
-    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+    @media (min-width: 700px) { .v-title, .wk-t { font-size: 44px; } }
   </style>
 </head>
 <body>
 
-<header>
-  <h1>🐧🦓 Meals</h1>
-  <div style="display:flex;align-items:center;gap:4px;">
-    <div class="week-nav" id="weekNav">
-      <button onclick="changeWeek(-1)">‹</button>
-      <span class="week-label" id="weekLabel"></span>
-      <button onclick="changeWeek(1)">›</button>
-    </div>
-    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">☀️</button>
-  </div>
+<header class="topbar" id="topbar">
+  <div class="brand"><span class="brand-word">Meals</span><span class="brand-dot"></span></div>
+  <button class="me-btn" id="meBtn" onclick="openSheet('more')" aria-label="You and settings"></button>
 </header>
 
-<!-- PLANNER VIEW -->
-<div class="view active" id="view-planner">
-  <div id="plannerDays"></div>
-</div>
+<main>
+  <!-- MENU -->
+  <section class="view on" id="view-menu">
+    <div class="v-head" style="padding-bottom:12px"><div id="menuWeek"></div></div>
+    <div id="menuBody"></div>
+  </section>
 
-<!-- MEALS VIEW -->
-<div class="view" id="view-meals">
-  <div class="section-header">
-    <span class="section-title">Meals Library</span>
-    <button class="add-btn" onclick="openMealModal()">+ Add meal</button>
-  </div>
-  <div id="mealsList"></div>
-</div>
-
-<!-- SHOP VIEW -->
-<div class="view" id="view-shop">
-  <div id="shopContent">
-  </div>
-</div>
-
-<!-- FEEDBACK / OTHER VIEW -->
-<div class="view" id="view-feedback">
-  <div class="feedback-hero">
-    <div class="feedback-hero-title">Other</div>
-    <div class="feedback-hero-sub">Extras and secrets.</div>
-  </div>
-
-  <div class="day-card" style="margin-bottom:16px;">
-    <div style="padding:14px;">
-      <div style="font-size:13px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">Alex's Corner</div>
-      <button class="btn-primary" style="width:100%;background:var(--sea);border-color:var(--sea);" onclick="openGainsList()">🐧 Alex's Gain List</button>
+  <!-- REQUESTS -->
+  <section class="view" id="view-requests">
+    <div class="v-head">
+      <div class="kicker" id="reqKicker">For the chef</div>
+      <h1 class="v-title" id="reqTitle">Requests</h1>
+      <p class="v-sub" id="reqSub"></p>
     </div>
-  </div>
-
-  <div class="day-card" style="margin-bottom:16px;">
-    <div style="padding:14px;">
-      <div style="font-size:13px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">Lauren's Corner</div>
-      <button class="btn-primary" style="width:100%;background:#a78bfa;border-color:#a78bfa;" onclick="openLaurenList()">🦓 Lauren's Secret Meal List</button>
-    </div>
-  </div>
-
-  <div class="day-card" style="margin-bottom:16px;">
-    <div style="padding:14px;">
-      <div style="font-size:13px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">Feedback</div>
-      <div class="feedback-hero" style="padding:0 0 14px;">
-        <div class="feedback-hero-title" style="font-size:18px;">For the<br><span class="feedback-hot">(hot)</span> developer</div>
-        <div class="feedback-hero-sub">Alex reads every word. Probably.</div>
+    <div class="panel">
+      <div class="seg" style="margin-bottom:14px">
+        <button id="segIdea" class="on" onclick="setCompose('idea')">A meal idea</button>
+        <button id="segNote" onclick="setCompose('note')">A note</button>
       </div>
-
-  <div class="day-card" style="margin-bottom:16px;">
-    <div style="padding:14px;">
-      <div class="form-group" style="margin-bottom:10px;">
-        <label class="form-label">From</label>
-        <div class="cook-row">
-          <div class="cook-pill" id="fb-pill-alex" onclick="selectFbAuthor('alex')">🐧 Alex</div>
-          <div class="cook-pill" id="fb-pill-partner" onclick="selectFbAuthor('partner')">🦓 Lauren</div>
-        </div>
+      <div id="composeIdea">
+        <div class="field"><label for="ideaName">What do you fancy?</label><input class="inp" id="ideaName" placeholder="e.g. Thai green curry" autocomplete="off"></div>
+        <div class="field"><label for="ideaSrc">Recipe link (optional)</label><input class="inp" id="ideaSrc" placeholder="https://..." autocomplete="off" inputmode="url"></div>
+        <div class="field"><label for="ideaNotes">Anything else? (optional)</label><input class="inp" id="ideaNotes" placeholder="e.g. the one from the place in Peckham" autocomplete="off"></div>
+        <button class="btn plum full" onclick="submitIdea()">Send idea</button>
       </div>
-      <div class="form-group" style="margin-bottom:10px;">
-        <label class="form-label">Your feedback</label>
-        <textarea class="form-input" id="feedbackInput" placeholder="Tell the developer what you think..." rows="4" style="resize:vertical;font-family:inherit;"></textarea>
-      </div>
-      <button class="btn-primary" style="width:100%;" onclick="submitFeedback()">Submit feedback</button>
-    </div>
-  </div>
-  </div>
-
-  <div id="feedbackList"></div>
-</div>
-</div>
-
-<!-- LAUREN'S SECRET MEAL LIST OVERLAY -->
-<div id="laurenOverlay" style="display:none;position:fixed;inset:0;background:var(--bg);z-index:200;overflow-y:auto;padding-bottom:80px;">
-  <div style="display:flex;align-items:center;gap:12px;padding:16px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg);z-index:1;">
-    <button onclick="closeLaurenList()" style="background:none;border:none;color:var(--text);cursor:pointer;font-size:20px;padding:4px;">←</button>
-    <div>
-      <div style="font-size:17px;font-weight:800;color:#a78bfa;">🦓 Lauren's Secret Meal List</div>
-      <div style="font-size:12px;color:var(--sub);">Just for Lauren. Shh.</div>
-    </div>
-  </div>
-  <div style="padding:16px;">
-    <div class="day-card" style="margin-bottom:16px;">
-      <div style="padding:14px;">
-        <div class="form-group" style="margin-bottom:10px;">
-          <label class="form-label">Meal name</label>
-          <input class="form-input" id="laurenMealInput" placeholder="e.g. Avocado toast..." />
-        </div>
-        <div class="form-group" style="margin-bottom:10px;">
-          <label class="form-label">Source</label>
-          <input class="form-input" id="laurenMealSource" placeholder="e.g. BBC Good Food, https://..." />
-        </div>
-        <div class="form-group" style="margin-bottom:10px;">
-          <label class="form-label">Notes</label>
-          <input class="form-input" id="laurenMealNotes" placeholder="Optional notes..." />
-        </div>
-        <button class="btn-primary" style="width:100%;background:#a78bfa;border-color:#a78bfa;" onclick="addLaurenMeal()">Add meal</button>
+      <div id="composeNote" style="display:none">
+        <div class="quick" id="quickNotes"></div>
+        <div class="field"><textarea class="inp" id="noteText" placeholder="e.g. More veg this week please"></textarea></div>
+        <button class="btn full" style="background:var(--saffron);color:#fff" onclick="submitNote()">Send note</button>
       </div>
     </div>
-    <div id="laurenMealList"></div>
-  </div>
-</div>
+    <div id="reqList"></div>
+  </section>
 
-<!-- ALEX'S GAIN LIST OVERLAY -->
-<div id="gainsOverlay" style="display:none;position:fixed;inset:0;background:var(--bg);z-index:200;overflow-y:auto;padding-bottom:80px;">
-  <div style="display:flex;align-items:center;gap:12px;padding:16px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg);z-index:1;">
-    <button onclick="closeGainsList()" style="background:none;border:none;color:var(--text);cursor:pointer;font-size:20px;padding:4px;">←</button>
-    <div>
-      <div style="font-size:17px;font-weight:800;color:var(--sea);">🐧 Alex's Gain List</div>
-      <div style="font-size:12px;color:var(--sub);">Shakes, snacks, nuts, anything to bulk up.</div>
+  <!-- LIBRARY -->
+  <section class="view" id="view-library">
+    <div class="v-head">
+      <div class="kicker" id="libKicker">Everything we cook</div>
+      <h1 class="v-title">Library</h1>
     </div>
-  </div>
-  <div style="padding:16px;">
-    <div class="day-card" style="margin-bottom:16px;">
-      <div style="padding:14px;">
-        <div class="form-group" style="margin-bottom:10px;">
-          <label class="form-label">Type</label>
-          <div class="cook-row" id="gainTypeRow">
-            <div class="cook-pill" data-type="Shake" onclick="selectGainType('Shake')">🥤 Shake</div>
-            <div class="cook-pill" data-type="Snack" onclick="selectGainType('Snack')">🍪 Snack</div>
-            <div class="cook-pill" data-type="Nuts" onclick="selectGainType('Nuts')">🥜 Nuts</div>
-            <div class="cook-pill" data-type="Meal" onclick="selectGainType('Meal')">🍽️ Meal</div>
-          </div>
-        </div>
-        <div class="form-group" style="margin-bottom:10px;">
-          <label class="form-label">Name</label>
-          <input class="form-input" id="gainNameInput" placeholder="e.g. Peanut butter banana shake..." />
-        </div>
-        <div class="form-group" style="margin-bottom:10px;">
-          <label class="form-label">Calories (optional)</label>
-          <input class="form-input" id="gainKcalInput" type="number" inputmode="numeric" placeholder="e.g. 820" />
-        </div>
-        <div class="form-group" style="margin-bottom:10px;">
-          <label class="form-label">Notes</label>
-          <input class="form-input" id="gainNotesInput" placeholder="Optional notes..." />
-        </div>
-        <button class="btn-primary" style="width:100%;background:var(--sea);border-color:var(--sea);" onclick="addGainItem()">Add item</button>
+    <div class="lib-tools">
+      <div style="display:flex;gap:8px">
+        <div class="search" style="flex:1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="inp" id="libSearch" placeholder="Search dishes or ingredients" oninput="renderLibrary()" autocomplete="off"></div>
+        <button class="btn tomato" onclick="openSheet('meal')" aria-label="New dish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+      </div>
+      <div class="seg" id="libSort">
+        <button class="on" data-s="top" onclick="setLibSort('top')">Favourites</button>
+        <button data-s="az" onclick="setLibSort('az')">A to Z</button>
+        <button data-s="new" onclick="setLibSort('new')">Newest</button>
       </div>
     </div>
-    <div id="gainsList"></div>
-  </div>
-</div>
+    <div id="libList"></div>
+  </section>
 
-<!-- BOTTOM NAV -->
-<nav>
-  <button class="active" id="tab-planner" onclick="switchTab('planner')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-    Planner
+  <!-- SHOP -->
+  <section class="view" id="view-shop">
+    <div class="v-head" style="padding-bottom:10px">
+      <div class="kicker">Shopping</div>
+      <div id="shopWeek"></div>
+    </div>
+    <div class="add-row">
+      <input class="inp" id="shopInput" placeholder="Add something else" onkeydown="if(event.key==='Enter')addShopItem()" autocomplete="off">
+      <button class="btn" onclick="addShopItem()">Add</button>
+    </div>
+    <div id="shopBody"></div>
+  </section>
+</main>
+
+<nav class="tabbar" id="tabbar">
+  <button class="tab on" data-t="menu" onclick="go('menu')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Menu
   </button>
-  <button id="tab-meals" onclick="switchTab('meals')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M8 12h8M12 8v8"/></svg>
-    Meals
+  <button class="tab" data-t="requests" onclick="go('requests')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg>Requests<span class="badge" id="reqBadge" style="display:none"></span>
   </button>
-  <button id="tab-shop" onclick="switchTab('shop')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-    Shop
+  <button class="tab" data-t="library" onclick="go('library')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7"/></svg>Library
   </button>
-  <button id="tab-feedback" onclick="switchTab('feedback')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
-    Other
+  <button class="tab" data-t="shop" onclick="go('shop')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 11.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Shop
   </button>
 </nav>
 
-<!-- MEAL MODAL -->
-<div class="modal-backdrop" id="mealModal">
-  <div class="modal">
-    <div class="modal-title" id="modalTitle">Add Meal</div>
-    <div class="form-group">
-      <label class="form-label">Meal name</label>
-      <input class="form-input" id="mealNameInput" placeholder="e.g. Pasta Carbonara" />
-    </div>
-    <div class="form-group">
-      <label class="form-label">Source</label>
-      <input class="form-input" id="mealSourceInput" placeholder="e.g. BBC Good Food, https://..." />
-    </div>
-    <div class="form-group">
-      <label class="form-label">Ingredients</label>
-      <div class="ingredient-input-row">
-        <input class="form-input" id="ingredientInput" placeholder="Add an ingredient..." onkeydown="if(event.key==='Enter'){addIngredientChip();}" />
-        <button class="add-ingredient-btn" onclick="addIngredientChip()">+</button>
-      </div>
-      <div class="ingredient-chips" id="ingredientChips"></div>
-    </div>
-    <div class="form-group">
-      <label class="form-label">Notes</label>
-      <textarea class="form-input" id="mealNotesInput" placeholder="Any tips, variations, etc." rows="3" style="resize:vertical;font-family:inherit;"></textarea>
-    </div>
-    <div class="modal-actions">
-      <button class="btn-secondary" onclick="closeMealModal()">Cancel</button>
-      <button class="btn-primary" onclick="saveMeal()">Save meal</button>
-    </div>
-  </div>
+<div class="sheet-wrap" id="sheetWrap" onclick="if(event.target===this&&!S.sheetLocked)closeSheet()">
+  <div class="sheet" id="sheet"></div>
 </div>
-
 <div class="toast" id="toast"></div>
 
-<!-- FIREBASE -->
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
 
 <script>
-// ── CONFIG ──────────────────────────────────────────────────────────────
-const NAMES = { alex: '🐧 Alex', partner: '🦓 Lauren' };
-
-const firebaseConfig = {
-  apiKey:            "AIzaSyDhj3duFKrYdZzOAg5bSJryGfgX1kJcUZE",
-  authDomain:        "meals-app-59b5d.firebaseapp.com",
-  projectId:         "meals-app-59b5d",
-  storageBucket:     "meals-app-59b5d.firebasestorage.app",
-  messagingSenderId: "729808455983",
-  appId:             "1:729808455983:web:38a9ab7a2f4eca430fb9da"
+// ── ICONS ────────────────────────────────────────────────────────────────
+const svg = (d, w = 2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const I = {
+  left: svg('<path d="m15 18-6-6 6-6"/>'),
+  right: svg('<path d="m9 18 6-6-6-6"/>'),
+  down: svg('<path d="m6 9 6 6 6-6"/>'),
+  plus: svg('<path d="M12 5v14M5 12h14"/>', 2.4),
+  check: svg('<path d="M20 6 9 17l-5-5"/>', 2.6),
+  x: svg('<path d="M18 6 6 18M6 6l12 12"/>'),
+  link: svg('<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>'),
+  edit: svg('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'),
+  trash: svg('<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>'),
+  reply: svg('<path d="M9 17 4 12l5-5"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/>'),
+  later: svg('<path d="M19 21 12 16 5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>'),
 };
-// ────────────────────────────────────────────────────────────────────────
 
-firebase.initializeApp(firebaseConfig);
-const db = firebase.firestore();
-
+// ── CONSTANTS ────────────────────────────────────────────────────────────
 const DAYS = ['mon','tue','wed','thu','fri','sat','sun'];
-const DAY_NAMES = { mon:'Monday', tue:'Tuesday', wed:'Wednesday', thu:'Thursday', fri:'Friday', sat:'Saturday', sun:'Sunday' };
+const DAY_LONG = { mon:'Monday', tue:'Tuesday', wed:'Wednesday', thu:'Thursday', fri:'Friday', sat:'Saturday', sun:'Sunday' };
+const DAY_SHORT = { mon:'Mon', tue:'Tue', wed:'Wed', thu:'Thu', fri:'Fri', sat:'Sat', sun:'Sun' };
+const NAME = { alex: 'Alex', lauren: 'Lauren', partner: 'Lauren' };
+const AVATAR = { alex: '🐧', lauren: '🦓', partner: '🦓' };
+const QUICK_NOTES = ['More veg', 'Something lighter', 'Something spicy', 'Fish please', 'Comfort food', 'Something new', 'Less pasta', 'Big portions'];
+const GAIN_TYPES = ['Shake', 'Snack', 'Nuts', 'Meal'];
+const DEL = { __del: true };
+const LOCAL = new URLSearchParams(location.search).has('local');
 
-let currentWeekStart = getMonday(new Date());
-let mealsCache = {};       // mealId -> meal object
-let plannerCache = {};     // day -> { mealId, mealName, cook, outAlex, outPartner }
-let editingMealId = null;
-let modalIngredients = [];
-let expandedIngredients = {};  // day -> bool
-let expandedMeals = {};        // mealId -> bool
-let collapsedWeeks = {};       // weekKey -> bool (true = collapsed)
-let shopChecked = {};          // ingredient -> bool
-let shopWeekKey = null;        // week key when shopChecked was last reset
-let _shopIngredients = [];     // current shop list (for toggleShopItem index)
+// ── STATE ────────────────────────────────────────────────────────────────
+const S = {
+  who: localStorage.getItem('mealsWho') || '',
+  week: getMonday(new Date()),
+  tab: 'menu',
+  meals: {}, ideas: [], comments: [], gains: [], feedback: [],
+  menu: null, shop: null,
+  open: new Set(), libOpen: new Set(),
+  showDone: false, libSort: 'top', compose: 'idea',
+  sheet: null, sheetLocked: false,
+  migrated: new Set(),
+  addQuery: '', mealDraft: null, gainType: 'Shake',
+};
 
-// ── WEEK HELPERS ─────────────────────────────────────────────────────────
+// ── UTIL ─────────────────────────────────────────────────────────────────
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const isUrl = s => /^https?:\/\//i.test(String(s || '').trim());
+const domain = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; } };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+function toMs(v) {
+  if (!v) return 0;
+  if (typeof v === 'number') return v;
+  if (v.toMillis) return v.toMillis();
+  if (v.seconds != null) return v.seconds * 1000;
+  if (v instanceof Date) return v.getTime();
+  const t = Date.parse(v); return isNaN(t) ? 0 : t;
+}
+function ago(ms) {
+  if (!ms) return '';
+  const m = Math.round((Date.now() - ms) / 60000);
+  if (m < 1) return 'just now';
+  if (m < 60) return m + 'm ago';
+  const h = Math.round(m / 60);
+  if (h < 24) return h + 'h ago';
+  const d = Math.round(h / 24);
+  if (d < 7) return d + 'd ago';
+  return new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+}
+function hkey(s) { let h = 5381; for (const c of String(s).toLowerCase().trim()) h = ((h << 5) + h + c.charCodeAt(0)) | 0; return 'k' + (h >>> 0).toString(36); }
+function haptic() { if (navigator.vibrate) navigator.vibrate(8); }
+let toastTimer;
+function toast(msg, undo) {
+  const t = $('#toast');
+  t.innerHTML = esc(msg) + (undo ? ' <button id="undoBtn">Undo</button>' : '');
+  if (undo) $('#undoBtn').onclick = () => { undo(); t.classList.remove('on'); };
+  t.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('on'), undo ? 4500 : 2200);
+}
+
+// ── WEEKS (weekKey kept identical to v1 so old data lines up) ────────────
 function getMonday(d) {
   const date = new Date(d);
   const day = date.getDay();
-  const diff = date.getDate() - day + (day === 0 ? -6 : 1);
-  date.setDate(diff);
-  date.setHours(0,0,0,0);
+  date.setDate(date.getDate() - day + (day === 0 ? -6 : 1));
+  date.setHours(0, 0, 0, 0);
   return date;
 }
-
 function weekKey(d) {
   const y = d.getFullYear();
   const start = getMonday(new Date(y, 0, 1));
   const weekNum = Math.ceil(((d - start) / 86400000 + start.getDay() + 1) / 7);
-  return `${y}-W${String(weekNum).padStart(2,'0')}`;
+  return `${y}-W${String(weekNum).padStart(2, '0')}`;
 }
-
-function dayDate(weekStart, dayIdx) {
-  const d = new Date(weekStart);
-  d.setDate(d.getDate() + dayIdx);
-  return d;
+const WK = () => weekKey(S.week);
+function dayDate(i) { const d = new Date(S.week); d.setDate(d.getDate() + i); return d; }
+function sameDay(a, b) { return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
+function weekOffset() { return Math.round((S.week - getMonday(new Date())) / (7 * 86400000)); }
+function weekTitle() {
+  const o = weekOffset();
+  if (o === 0) return 'This week';
+  if (o === 1) return 'Next week';
+  if (o === -1) return 'Last week';
+  return 'Week of ' + S.week.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 }
-
-function formatShortDate(d) {
-  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+function weekRange() {
+  const e = dayDate(6);
+  const s = S.week.toLocaleDateString('en-GB', { day: 'numeric', month: S.week.getMonth() === e.getMonth() ? undefined : 'short' });
+  return `${s} to ${e.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`;
 }
-
-function isToday(d) {
-  const t = new Date();
-  return d.getDate() === t.getDate() && d.getMonth() === t.getMonth() && d.getFullYear() === t.getFullYear();
-}
-
-function changeWeek(delta) {
-  currentWeekStart.setDate(currentWeekStart.getDate() + delta * 7);
-  loadWeek();
-}
-
-function updateWeekLabel() {
-  const end = new Date(currentWeekStart);
-  end.setDate(end.getDate() + 6);
-  const s = currentWeekStart.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-  const e = end.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-  document.getElementById('weekLabel').textContent = `${s} – ${e}`;
-}
-
-// ── TAB SWITCHING ─────────────────────────────────────────────────────────
-function switchTab(tab) {
-  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
-  document.getElementById('view-' + tab).classList.add('active');
-  document.getElementById('tab-' + tab).classList.add('active');
-  document.getElementById('weekNav').style.display = (tab === 'planner' || tab === 'shop') ? 'flex' : 'none';
-  if (tab === 'meals') renderMeals();
-  if (tab === 'shop') loadShopItems();
-  if (tab === 'feedback') loadFeedback();
-}
-
-// ── FIRESTORE LISTENERS ───────────────────────────────────────────────────
-let unsubPlanner = null;
-
-function loadWeek() {
-  updateWeekLabel();
-  const wk = weekKey(currentWeekStart);
-  if (unsubPlanner) unsubPlanner();
-
-  unsubPlanner = db.collection('planner').doc(wk).onSnapshot(snap => {
-    plannerCache = snap.exists ? snap.data() : {};
-    renderPlanner();
-    if (document.getElementById('view-shop').classList.contains('active')) loadShopItems();
-  });
-}
-
-function loadMeals(cb) {
-  let firstLoad = true;
-  db.collection('meals').orderBy('name').onSnapshot(snap => {
-    mealsCache = {};
-    snap.forEach(doc => mealsCache[doc.id] = { id: doc.id, ...doc.data() });
-    if (firstLoad && cb) { firstLoad = false; cb(); }
-    renderMeals();
-    renderPlanner();
-  });
-}
-
-// ── PLANNER RENDER ────────────────────────────────────────────────────────
-function renderPlanner() {
-  const container = document.getElementById('plannerDays');
-  container.innerHTML = '';
-
-  DAYS.forEach((day, idx) => {
-    const date = dayDate(currentWeekStart, idx);
-    const entry = plannerCache[day] || {};
-    const meal = entry.mealId ? mealsCache[entry.mealId] : null;
-    const ingredients = meal ? (meal.ingredients || []) : [];
-    const showIngredients = expandedIngredients[day] && ingredients.length > 0;
-
-    const card = document.createElement('div');
-    card.className = 'day-card';
-    const cookLabel = entry.cook === 'alex' ? `${NAMES.alex} is cooking`
-      : entry.cook === 'partner' ? `${NAMES.partner} is cooking`
-      : entry.cook === 'together' ? 'Cooking together'
-      : '';
-    const cookBadgeClass = entry.cook === 'alex' ? 'alex'
-      : entry.cook === 'partner' ? 'partner'
-      : entry.cook === 'together' ? 'together'
-      : '';
-
-    card.innerHTML = `
-      <div class="day-header">
-        <div>
-          <span class="day-name${isToday(date) ? ' today' : ''}">${DAY_NAMES[day]}</span>
-        </div>
-        <div style="display:flex;align-items:center;gap:8px;">
-          ${entry.mealId && entry.cook ? `<span class="cook-badge ${cookBadgeClass}">${cookLabel}</span>` : ''}
-          <span class="day-date">${formatShortDate(date)}</span>
-        </div>
-      </div>
-      <div class="day-body">
-        <div class="meal-select-row">
-          <select class="meal-picker" onchange="setMeal('${day}', this.value)">
-            <option value="">— No meal planned —</option>
-            ${buildMealOptions(entry.mealId)}
-          </select>
-          ${entry.mealId ? `<button class="clear-btn" onclick="clearDay('${day}')">×</button>` : ''}
-        </div>
-        ${entry.mealId ? `
-          <div class="cook-row">
-            <div class="cook-pill ${entry.cook === 'alex' ? 'active-alex' : ''}" onclick="setCook('${day}', 'alex')">${NAMES.alex}</div>
-            <div class="cook-pill ${entry.cook === 'partner' ? 'active-partner' : ''}" onclick="setCook('${day}', 'partner')">${NAMES.partner}</div>
-            <div class="cook-pill ${entry.cook === 'together' ? 'active-together' : ''}" onclick="setCook('${day}', 'together')">Together</div>
-          </div>
-          ${ingredients.length > 0 ? `
-            <div class="ingredients-toggle" onclick="toggleIngredients('${day}')">
-              ${showIngredients ? '▾ Hide ingredients' : '▸ Show ingredients'} (${ingredients.length})
-            </div>
-            <div class="ingredients-list ${showIngredients ? '' : 'hidden'}">
-              ${ingredients.join(' · ')}
-            </div>
-          ` : ''}
-        ` : `<div class="no-meal">Nothing planned yet</div>`}
-        <div class="day-note-row">
-          <input class="day-note-input" type="text" placeholder="Notes for this day..."
-            value="${(entry.note || '').replace(/"/g, '&quot;')}"
-            oninput="onNoteInput('${day}', this.value)">
-        </div>
-      </div>
-    `;
-    container.appendChild(card);
-  });
-}
-
-function toggleIngredients(day) {
-  expandedIngredients[day] = !expandedIngredients[day];
-  renderPlanner();
-}
-
-async function setMeal(day, mealId) {
-  const wk = weekKey(currentWeekStart);
-  const existing = plannerCache[day] || {};
-  const meal = mealsCache[mealId];
-  const ref = db.collection('planner').doc(wk);
-  if (mealId) {
-    const noteField = existing.note ? { note: existing.note } : {};
-    await ref.set({ [day]: { mealId, mealName: meal.name, cook: existing.cook || '', ...noteField } }, { merge: true });
-  } else if (existing.note) {
-    await ref.update({ [day]: { note: existing.note } });
-  } else {
-    await ref.update({ [day]: firebase.firestore.FieldValue.delete() });
-  }
-}
-
-async function clearDay(day) {
-  const wk = weekKey(currentWeekStart);
-  expandedIngredients[day] = false;
-  const existing = plannerCache[day] || {};
-  const ref = db.collection('planner').doc(wk);
-  if (existing.note) {
-    await ref.update({ [day]: { note: existing.note } });
-  } else {
-    await ref.update({ [day]: firebase.firestore.FieldValue.delete() });
-  }
-}
-
-async function setCook(day, cook) {
-  const wk = weekKey(currentWeekStart);
-  const entry = plannerCache[day] || {};
-  if (!entry.mealId) return;
-  const newCook = entry.cook === cook ? '' : cook;
-  await db.collection('planner').doc(wk).set(
-    { [day]: { ...entry, cook: newCook } },
-    { merge: true }
-  );
-}
-
-// ── MEALS RENDER ──────────────────────────────────────────────────────────
-function getMealWeekKey(meal) {
-  if (!meal.createdAt) return 'unknown';
-  const d = meal.createdAt.toDate ? meal.createdAt.toDate() : new Date(meal.createdAt);
-  if (d.getDay() === 0) d.setDate(d.getDate() + 1); // Sunday → treat as next week
-  return weekKey(getMonday(d));
-}
-
-function formatWeekLabel(wk) {
-  // Parse "2026-W13" into a readable date range
-  const parts = wk.match(/^(\d{4})-W(\d{2})$/);
-  if (!parts) return wk;
-  const year = parseInt(parts[1]);
-  const week = parseInt(parts[2]);
-  // Approximate: Jan 1 + (week-1)*7 days, find that Monday
-  const jan1 = new Date(year, 0, 1);
-  const dayOfWeek = jan1.getDay();
-  const firstMonday = new Date(year, 0, 1 + ((8 - dayOfWeek) % 7));
-  const weekStart = new Date(firstMonday);
-  weekStart.setDate(weekStart.getDate() + (week - 2) * 7);
-  const weekEnd = new Date(weekStart);
-  weekEnd.setDate(weekEnd.getDate() + 6);
-  const s = weekStart.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-  const e = weekEnd.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-  return `${s} – ${e}`;
-}
-
-function buildMealOptions(selectedId) {
-  const currentWk = weekKey(currentWeekStart);
-  const thisWeek = [];
-  const earlier = [];
-  Object.values(mealsCache).sort((a,b) => a.name.localeCompare(b.name)).forEach(m => {
-    if (getMealWeekKey(m) === currentWk) thisWeek.push(m);
-    else earlier.push(m);
-  });
-  let html = '';
-  if (thisWeek.length > 0) {
-    html += `<optgroup label="Added this week">`;
-    thisWeek.forEach(m => { html += `<option value="${m.id}" ${selectedId === m.id ? 'selected' : ''}>${m.name}</option>`; });
-    html += `</optgroup>`;
-  }
-  if (earlier.length > 0) {
-    html += `<optgroup label="Previous weeks">`;
-    earlier.forEach(m => { html += `<option value="${m.id}" ${selectedId === m.id ? 'selected' : ''}>${m.name}</option>`; });
-    html += `</optgroup>`;
-  }
-  return html;
-}
-
-function renderMealCard(meal) {
-  const expanded = expandedMeals[meal.id];
-  const ratingAlex = meal.ratingAlex || meal.rating || 0;
-  const ratingLauren = meal.ratingLauren || 0;
-  const avgRating = (ratingAlex || ratingLauren) ? Math.round(((ratingAlex || 0) + (ratingLauren || 0)) / ((ratingAlex ? 1 : 0) + (ratingLauren ? 1 : 0))) : 0;
-  const avgStars = avgRating > 0 ? '★'.repeat(avgRating) + '☆'.repeat(5 - avgRating) : '';
-
-  const sourceHtml = meal.source
-    ? (meal.source.startsWith('http')
-      ? `<div class="meal-source"><a href="${meal.source}" target="_blank" onclick="event.stopPropagation()">${meal.source}</a></div>`
-      : `<div class="meal-source">${meal.source}</div>`)
-    : '';
-
-  const card = document.createElement('div');
-  card.className = 'meal-card';
-  card.innerHTML = `
-    <div class="meal-card-header" onclick="toggleMeal('${meal.id}')">
-      <div style="min-width:0;flex:1;">
-        <div class="meal-card-name">${meal.name}</div>
-        <div class="meal-card-meta">
-          ${(meal.ingredients || []).length} ingredient${(meal.ingredients||[]).length !== 1 ? 's' : ''}
-          ${avgStars ? ` · <span class="rating-display">${avgStars}</span>` : ''}
-        </div>
-        ${sourceHtml}
-      </div>
-      <div class="meal-card-actions">
-        <button class="icon-btn" onclick="event.stopPropagation(); openMealModal('${meal.id}')">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-        </button>
-        <button class="icon-btn del" onclick="event.stopPropagation(); deleteMeal('${meal.id}')">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
-        </button>
-      </div>
+function shiftWeek(n) { S.week.setDate(S.week.getDate() + n * 7); S.week = new Date(S.week); S.open.clear(); watchWeek(); render(); haptic(); }
+function thisWeek() { S.week = getMonday(new Date()); S.open.clear(); watchWeek(); render(); }
+function weekNavHTML() {
+  return `<div class="weeknav">
+    <div class="wk">
+      <div class="wk-t" onclick="thisWeek()">${weekTitle()}</div>
+      <div class="wk-d">${weekRange()}${weekOffset() !== 0 ? ' <button class="wk-today" onclick="thisWeek()">Back to this week</button>' : ''}</div>
     </div>
-    <div class="meal-card-body ${expanded ? 'open' : ''}">
-      ${(meal.ingredients || []).length > 0
-        ? (meal.ingredients || []).map(i => `<span class="ingredient-tag">${i}</span>`).join('')
-        : '<span style="font-size:13px;color:var(--sub)">No ingredients listed</span>'
-      }
-      ${meal.notes ? `<div class="meal-notes">${meal.notes}</div>` : ''}
-      <div class="dual-rating">
-        <div class="rating-row">
-          <span class="rating-label">${NAMES.alex}</span>
-          <div class="star-rating">
-            ${[1,2,3,4,5].map(s => `<button class="star ${s <= ratingAlex ? 'filled' : ''}" onclick="event.stopPropagation(); rateMeal('${meal.id}', ${s}, 'alex')">★</button>`).join('')}
-          </div>
-        </div>
-        <div class="rating-row">
-          <span class="rating-label">${NAMES.partner}</span>
-          <div class="star-rating">
-            ${[1,2,3,4,5].map(s => `<button class="star ${s <= ratingLauren ? 'filled' : ''}" onclick="event.stopPropagation(); rateMeal('${meal.id}', ${s}, 'lauren')">★</button>`).join('')}
-          </div>
-        </div>
-      </div>
-    </div>
-  `;
-  return card;
+    <button class="ib" onclick="shiftWeek(-1)" aria-label="Previous week">${I.left}</button>
+    <button class="ib" onclick="shiftWeek(1)" aria-label="Next week">${I.right}</button>
+  </div>`;
 }
 
-function renderMeals() {
-  const container = document.getElementById('mealsList');
-  const meals = Object.values(mealsCache);
-
-  if (meals.length === 0) {
-    container.innerHTML = `
-      <div class="empty-state">
-        <div class="icon">🥘</div>
-        <p>No meals yet. Add your first one!</p>
-      </div>`;
-    return;
-  }
-
-  container.innerHTML = '';
-
-  // Group meals by week
-  const currentWk = weekKey(getMonday(new Date()));
-  const groups = {};
-  meals.forEach(meal => {
-    const wk = getMealWeekKey(meal);
-    if (!groups[wk]) groups[wk] = [];
-    groups[wk].push(meal);
+// ── DATA LAYER: Firestore, or a localStorage stand-in with ?local ───────
+function stripDel(o, fs) {
+  if (o === DEL) return fs.FieldValue.delete();
+  if (!o || typeof o !== 'object' || Object.getPrototypeOf(o) !== Object.prototype) return o;
+  const r = {}; for (const k in o) r[k] = stripDel(o[k], fs); return r;
+}
+function makeCloudDB() {
+  firebase.initializeApp({
+    apiKey: "AIzaSyDhj3duFKrYdZzOAg5bSJryGfgX1kJcUZE",
+    authDomain: "meals-app-59b5d.firebaseapp.com",
+    projectId: "meals-app-59b5d",
+    storageBucket: "meals-app-59b5d.firebasestorage.app",
+    messagingSenderId: "729808455983",
+    appId: "1:729808455983:web:38a9ab7a2f4eca430fb9da"
   });
+  const fs = firebase.firestore();
+  const F = firebase.firestore;
+  const err = e => { console.error(e); toast('Could not reach the database'); };
+  return {
+    watchDoc: (p, cb) => fs.doc(p).onSnapshot(s => cb(s.exists ? s.data() : null), err),
+    watchCol: (c, cb) => fs.collection(c).onSnapshot(s => cb(s.docs.map(d => ({ id: d.id, ...d.data() }))), err),
+    getDoc: p => fs.doc(p).get().then(s => s.exists ? s.data() : null),
+    merge: (p, o) => fs.doc(p).set(stripDel(o, F), { merge: true }).catch(err),
+    add: (c, o) => fs.collection(c).add(stripDel(o, F)).then(r => r.id).catch(err),
+    del: p => fs.doc(p).delete().catch(err),
+  };
+}
+function makeLocalDB() {
+  const KEY = 'mealsLocalDB';
+  let data = {}; try { data = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+  const dl = {}, cl = {};
+  const clone = o => o == null ? null : JSON.parse(JSON.stringify(o));
+  const col = p => p.split('/')[0];
+  const list = c => Object.keys(data).filter(k => col(k) === c).map(k => ({ id: k.split('/')[1], ...clone(data[k]) }));
+  const save = () => localStorage.setItem(KEY, JSON.stringify(data));
+  const notify = p => setTimeout(() => { (dl[p] || []).forEach(cb => cb(clone(data[p]))); (cl[col(p)] || []).forEach(cb => cb(list(col(p)))); });
+  const deep = (t, s) => {
+    for (const k in s) {
+      const v = s[k];
+      if (v === DEL) delete t[k];
+      else if (v && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype) { if (!t[k] || typeof t[k] !== 'object' || Array.isArray(t[k])) t[k] = {}; deep(t[k], v); }
+      else t[k] = v instanceof Date ? v.toISOString() : v;
+    }
+    return t;
+  };
+  return {
+    watchDoc: (p, cb) => { (dl[p] = dl[p] || []).push(cb); setTimeout(() => cb(clone(data[p]))); return () => dl[p].splice(dl[p].indexOf(cb), 1); },
+    watchCol: (c, cb) => { (cl[c] = cl[c] || []).push(cb); setTimeout(() => cb(list(c))); return () => cl[c].splice(cl[c].indexOf(cb), 1); },
+    getDoc: p => Promise.resolve(clone(data[p])),
+    merge: (p, o) => { data[p] = deep(data[p] || {}, o); save(); notify(p); return Promise.resolve(); },
+    add: (c, o) => { const id = uid(); data[c + '/' + id] = deep({}, o); save(); notify(c + '/' + id); return Promise.resolve(id); },
+    del: p => { delete data[p]; save(); notify(p); return Promise.resolve(); },
+  };
+}
+const DB = LOCAL ? makeLocalDB() : makeCloudDB();
 
-  // Sort weeks: current week first, then most recent
-  const sortedWeeks = Object.keys(groups).sort((a, b) => {
-    if (a === currentWk) return -1;
-    if (b === currentWk) return 1;
-    return b.localeCompare(a);
+// ── WATCHERS ─────────────────────────────────────────────────────────────
+let unMenu = null, unShop = null;
+function watchAll() {
+  DB.watchCol('meals', list => { S.meals = {}; list.forEach(m => S.meals[m.id] = m); render(); });
+  DB.watchCol('lauren_meals', list => { S.ideas = list; render(); });
+  DB.watchCol('comments', list => { S.comments = list; render(); });
+  DB.watchCol('alex_gains', list => { S.gains = list; refreshSheet(); });
+  DB.watchCol('feedback', list => { S.feedback = list; refreshSheet(); });
+  watchWeek();
+}
+function watchWeek() {
+  const wk = WK();
+  if (unMenu) unMenu();
+  if (unShop) unShop();
+  S.menu = undefined; S.shop = null;
+  unMenu = DB.watchDoc('menu/' + wk, d => {
+    if (wk !== WK()) return;
+    S.menu = d;
+    if (!d) migratePlanner(wk);
+    render();
   });
-
-  sortedWeeks.forEach(wk => {
-    const isCurrentWk = wk === currentWk;
-    // Default: current week expanded, previous weeks collapsed
-    if (!(wk in collapsedWeeks)) collapsedWeeks[wk] = !isCurrentWk;
-    const isCollapsed = collapsedWeeks[wk];
-
-    const header = document.createElement('div');
-    header.className = 'week-group-header';
-    header.innerHTML = `<span>${isCurrentWk ? 'This Week' : formatWeekLabel(wk)}</span><span class="week-group-chevron${isCollapsed ? ' collapsed' : ''}">▼</span>`;
-    header.addEventListener('click', () => {
-      collapsedWeeks[wk] = !collapsedWeeks[wk];
-      renderMeals();
-    });
-    container.appendChild(header);
-
-    const mealsGroup = document.createElement('div');
-    mealsGroup.className = 'week-group-meals' + (isCollapsed ? ' collapsed' : '');
-    groups[wk].sort((a,b) => a.name.localeCompare(b.name)).forEach(meal => {
-      mealsGroup.appendChild(renderMealCard(meal));
-    });
-    container.appendChild(mealsGroup);
+  unShop = DB.watchDoc('shop/' + wk, d => { if (wk === WK()) { S.shop = d; render(); } });
+}
+// Weeks planned in the old day-by-day planner become menus the first time they are opened.
+async function migratePlanner(wk) {
+  if (S.migrated.has(wk)) return;
+  S.migrated.add(wk);
+  const p = await DB.getDoc('planner/' + wk);
+  if (!p) return;
+  const items = {};
+  DAYS.forEach((d, i) => {
+    const e = p[d];
+    if (!e || !e.mealId) return;
+    items['legacy-' + d] = { name: e.mealName || (S.meals[e.mealId] || {}).name || 'Dish', mealId: e.mealId, day: d, order: i, ...(e.note ? { note: e.note } : {}) };
   });
+  if (Object.keys(items).length) DB.merge('menu/' + wk, { items, from: 'planner' });
 }
 
-function toggleMeal(id) {
-  expandedMeals[id] = !expandedMeals[id];
-  renderMeals();
+// ── DERIVED ──────────────────────────────────────────────────────────────
+function menuItems() {
+  const items = Object.entries((S.menu && S.menu.items) || {}).map(([id, v]) => ({ id, ...v }));
+  return items.sort((a, b) => (a.day ? DAYS.indexOf(a.day) : 9) - (b.day ? DAYS.indexOf(b.day) : 9) || (a.order || 0) - (b.order || 0));
 }
-
-async function deleteMeal(id) {
-  if (!confirm('Delete this meal?')) return;
-  await db.collection('meals').doc(id).delete();
-  showToast('Meal deleted');
+const ideaOpen = i => !i.status || i.status === 'new';
+const openIdeas = () => S.ideas.filter(ideaOpen).sort((a, b) => toMs(b.createdAt) - toMs(a.createdAt));
+const openNotes = () => S.comments.filter(c => c.status !== 'done').sort((a, b) => toMs(b.at) - toMs(a.at));
+function avgRating(m) {
+  const a = m.ratingAlex || m.rating || 0, l = m.ratingLauren || 0;
+  const n = (a ? 1 : 0) + (l ? 1 : 0);
+  return n ? (a + l) / n : 0;
 }
+const starsRO = r => r ? '★'.repeat(Math.round(r)) + '☆'.repeat(5 - Math.round(r)) : '';
+const onMenu = mealId => menuItems().some(i => i.mealId === mealId);
 
-async function rateMeal(id, stars, who) {
-  const field = who === 'lauren' ? 'ratingLauren' : 'ratingAlex';
-  const current = mealsCache[id]?.[field] || (who === 'alex' ? mealsCache[id]?.rating : 0) || 0;
-  const newRating = current === stars ? 0 : stars;
-  await db.collection('meals').doc(id).update({ [field]: newRating });
-  const name = who === 'lauren' ? NAMES.partner : NAMES.alex;
-  showToast(newRating ? `${name}: ${newRating} star${newRating > 1 ? 's' : ''}` : `${name}: rating cleared`);
-}
-
-// ── MEAL MODAL ────────────────────────────────────────────────────────────
-function openMealModal(mealId) {
-  editingMealId = mealId || null;
-  modalIngredients = [];
-  document.getElementById('mealNameInput').value = '';
-  document.getElementById('mealSourceInput').value = '';
-  document.getElementById('mealNotesInput').value = '';
-  document.getElementById('ingredientInput').value = '';
-  document.getElementById('ingredientChips').innerHTML = '';
-
-  if (mealId && mealsCache[mealId]) {
-    const meal = mealsCache[mealId];
-    document.getElementById('mealNameInput').value = meal.name;
-    document.getElementById('mealSourceInput').value = meal.source || '';
-    document.getElementById('mealNotesInput').value = meal.notes || '';
-    document.getElementById('modalTitle').textContent = 'Edit Meal';
-    modalIngredients = [...(meal.ingredients || [])];
-    renderChips();
-  } else {
-    document.getElementById('modalTitle').textContent = 'Add Meal';
-  }
-
-  document.getElementById('mealModal').classList.add('open');
-  setTimeout(() => document.getElementById('mealNameInput').focus(), 300);
-}
-
-function closeMealModal() {
-  document.getElementById('mealModal').classList.remove('open');
-  editingMealId = null;
-  modalIngredients = [];
-}
-
-function addIngredientChip() {
-  const input = document.getElementById('ingredientInput');
-  const val = input.value.trim();
-  if (!val) return;
-  if (!modalIngredients.includes(val)) {
-    modalIngredients.push(val);
-    renderChips();
-  }
-  input.value = '';
-  input.focus();
-}
-
-function removeChip(idx) {
-  modalIngredients.splice(idx, 1);
-  renderChips();
-}
-
-function renderChips() {
-  document.getElementById('ingredientChips').innerHTML = modalIngredients.map((i, idx) => `
-    <div class="ingredient-chip">
-      ${i}
-      <button class="chip-remove" onclick="removeChip(${idx})">×</button>
-    </div>
-  `).join('');
-}
-
-async function saveMeal() {
-  const name = document.getElementById('mealNameInput').value.trim();
-  if (!name) { showToast('Please enter a meal name'); return; }
-
-  const source = document.getElementById('mealSourceInput').value.trim();
-  const notes = document.getElementById('mealNotesInput').value.trim();
-  const data = { name, source, notes, ingredients: modalIngredients, updatedAt: new Date() };
-
-  if (editingMealId) {
-    await db.collection('meals').doc(editingMealId).update(data);
-    showToast('Meal updated');
-  } else {
-    data.createdAt = new Date();
-    data.ratingAlex = 0;
-    data.ratingLauren = 0;
-    await db.collection('meals').add(data);
-    showToast('Meal added');
-  }
-
-  closeMealModal();
-}
-
-// ── DAY NOTES ─────────────────────────────────────────────────────────────
-const _noteTimers = {};
-function onNoteInput(day, val) {
-  clearTimeout(_noteTimers[day]);
-  _noteTimers[day] = setTimeout(() => saveNote(day, val), 700);
-}
-async function saveNote(day, val) {
-  const wk = weekKey(currentWeekStart);
-  const entry = plannerCache[day] || {};
-  await db.collection('planner').doc(wk).set(
-    { [day]: { ...entry, note: val || firebase.firestore.FieldValue.delete() } },
-    { merge: true }
-  );
-}
-
-// ── SHOP ──────────────────────────────────────────────────────────────────
-let shopCustomItems = [];   // string[] loaded from Firestore for current week
-let unsubShop = null;
-
-function loadShopItems() {
-  const wk = weekKey(currentWeekStart);
-  if (shopWeekKey !== wk) { shopChecked = {}; shopWeekKey = wk; }
-  if (unsubShop) unsubShop();
-  unsubShop = db.collection('shop').doc(wk).onSnapshot(snap => {
-    shopCustomItems = snap.exists ? (snap.data().items || []) : [];
-    renderShop();
-  });
-}
-
-async function addShopItem() {
-  const input = document.getElementById('shopAddInput');
-  const val = input.value.trim();
-  if (!val) return;
-  const wk = weekKey(currentWeekStart);
-  const updated = [...shopCustomItems, val];
-  await db.collection('shop').doc(wk).set({ items: updated });
-  input.value = '';
-  input.focus();
-}
-
-async function removeShopItem(idx) {
-  const wk = weekKey(currentWeekStart);
-  const updated = shopCustomItems.filter((_, i) => i !== idx);
-  await db.collection('shop').doc(wk).set({ items: updated });
-}
-
-function renderShop() {
-  const container = document.getElementById('shopContent');
-
-  // Collect meal-sourced ingredients
-  const ingMap = {}; // ingredient -> [label strings]
-  DAYS.forEach(day => {
-    const entry = plannerCache[day];
-    if (!entry?.mealId) return;
-    const meal = mealsCache[entry.mealId];
-    if (!meal?.ingredients?.length) return;
-    meal.ingredients.forEach(ing => {
-      if (!ingMap[ing]) ingMap[ing] = [];
-      ingMap[ing].push(`${DAY_NAMES[day].slice(0, 3)}: ${meal.name}`);
-    });
-  });
-  const mealIngredients = Object.keys(ingMap).sort((a, b) => a.localeCompare(b));
-
-  // Build master index for checked-state toggling
-  _shopIngredients = [
-    ...shopCustomItems.map(i => '__custom__' + i),
-    ...mealIngredients
-  ];
-
-  const totalCount = shopCustomItems.length + mealIngredients.length;
-  const doneCount = _shopIngredients.filter(k => shopChecked[k]).length;
-
-  let html = `
-    <div class="shop-header">
-      <span style="font-size:16px;font-weight:700;">Shopping list</span>
-      <span style="font-size:13px;color:var(--sub);">${totalCount > 0 ? `${doneCount}/${totalCount} got` : ''}</span>
-    </div>
-    <div class="shop-add-row">
-      <input id="shopAddInput" type="text" placeholder="Add item..."
-        onkeydown="if(event.key==='Enter') addShopItem()">
-      <button class="shop-add-btn" onclick="addShopItem()">+ Add</button>
-    </div>`;
-
-  if (shopCustomItems.length > 0) {
-    html += `<div class="shop-section-label">Added</div>`;
-    shopCustomItems.forEach((ing, i) => {
-      const key = '__custom__' + ing;
-      const checked = shopChecked[key] || false;
-      html += `
-        <div class="shop-item${checked ? ' checked' : ''}">
-          <div class="shop-check" onclick="toggleShopItem(${i})">${checked ? '✓' : ''}</div>
-          <div class="shop-item-body" onclick="toggleShopItem(${i})">
-            <div class="shop-item-name">${ing}</div>
-          </div>
-          <button class="shop-del-btn" onclick="removeShopItem(${i})">×</button>
-        </div>`;
-    });
-  }
-
-  if (mealIngredients.length > 0) {
-    html += `<div class="shop-section-label">From meals</div>`;
-    mealIngredients.forEach((ing, i) => {
-      const key = ing;
-      const idx = shopCustomItems.length + i;
-      const checked = shopChecked[key] || false;
-      html += `
-        <div class="shop-item${checked ? ' checked' : ''}" onclick="toggleShopItem(${idx})">
-          <div class="shop-check">${checked ? '✓' : ''}</div>
-          <div class="shop-item-body">
-            <div class="shop-item-name">${ing}</div>
-            <div class="shop-item-meals">${ingMap[ing].join(', ')}</div>
-          </div>
-        </div>`;
-    });
-  }
-
-  if (totalCount === 0) {
-    html += `<div class="empty-state"><div class="icon">🛒</div><p>Add items above or plan some meals.</p></div>`;
-  }
-
-  container.innerHTML = html;
-}
-
-function toggleShopItem(idx) {
-  const key = _shopIngredients[idx];
-  if (!key) return;
-  shopChecked[key] = !shopChecked[key];
+// ── RENDER ───────────────────────────────────────────────────────────────
+let raf = 0;
+function render() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; renderNow(); }); }
+function renderNow() {
+  renderMe();
+  renderMenu();
+  renderRequests();
+  renderLibrary();
   renderShop();
+  renderBadge();
+  refreshSheet();
+}
+function renderMe() {
+  const b = $('#meBtn');
+  b.textContent = AVATAR[S.who] || '?';
+  b.className = 'me-btn ' + (S.who || '');
+}
+function renderBadge() {
+  const n = openIdeas().length + openNotes().length;
+  const b = $('#reqBadge');
+  b.style.display = S.who === 'alex' && n ? 'grid' : 'none';
+  b.textContent = n;
 }
 
-// ── FEEDBACK ─────────────────────────────────────────────────────────────
-let fbAuthor = null;
+// MENU
+function renderMenu() {
+  $('#menuWeek').innerHTML = `<div class="kicker">The menu</div>` + weekNavHTML();
+  const body = $('#menuBody');
+  if (S.menu === undefined) { body.innerHTML = '<div class="empty"><div class="art">Loading the menu</div></div>'; return; }
+  const items = menuItems();
+  const alex = S.who === 'alex';
+  const today = new Date();
 
-function selectFbAuthor(who) {
-  fbAuthor = who;
-  document.getElementById('fb-pill-alex').className = 'cook-pill' + (who === 'alex' ? ' active-alex' : '');
-  document.getElementById('fb-pill-partner').className = 'cook-pill' + (who === 'partner' ? ' active-partner' : '');
-
-}
-
-async function submitFeedback() {
-  const text = document.getElementById('feedbackInput').value.trim();
-  if (!text) { showToast('Write something first'); return; }
-  if (!fbAuthor) { showToast('Select who you are first'); return; }
-  await db.collection('feedback').add({ text, from: fbAuthor, createdAt: new Date() });
-  document.getElementById('feedbackInput').value = '';
-  showToast('Feedback sent!');
-  loadFeedback();
-}
-
-function loadFeedback() {
-  db.collection('feedback').orderBy('createdAt', 'desc').get().then(snap => {
-    const container = document.getElementById('feedbackList');
-    if (snap.empty) {
-      container.innerHTML = '<div class="empty-state"><p>No feedback yet. Be the first.</p></div>';
-      return;
-    }
-    container.innerHTML = '';
-    snap.forEach(doc => {
-      const d = doc.data();
-      const date = d.createdAt?.toDate ? d.createdAt.toDate() : new Date(d.createdAt);
-      const dateStr = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-      const name = d.from === 'alex' ? NAMES.alex : NAMES.partner;
-      const badgeClass = d.from === 'alex' ? 'alex' : 'partner';
-      const el = document.createElement('div');
-      el.className = 'feedback-item';
-      el.innerHTML = `
-        <div class="feedback-item-header">
-          <span class="cook-badge ${badgeClass}">${name}</span>
-          <span class="feedback-item-date">${dateStr}</span>
-        </div>
-        <div class="feedback-item-text">${d.text}</div>
-      `;
-      container.appendChild(el);
-    });
+  // Week strip
+  let strip = '<div class="strip">';
+  DAYS.forEach((d, i) => {
+    const date = dayDate(i);
+    const dots = items.filter(it => it.day === d).map(it => `<i class="${it.cooked ? 'done' : ''}"></i>`)
+      .concat(items.filter(it => it.sugDay === d && it.sugDay !== it.day).map(() => '<i class="sug"></i>')).slice(0, 3).join('');
+    const cls = sameDay(date, today) ? 'today' : (date < today ? 'past' : '');
+    strip += `<button class="sd ${cls}" onclick="jumpDay('${d}')"><span class="sd-l">${DAY_SHORT[d].slice(0, 2)}</span><span class="sd-n">${date.getDate()}</span><span class="sd-dots">${dots}</span></button>`;
   });
-}
+  strip += '</div>';
 
-// ── LAUREN'S SECRET MEAL LIST ─────────────────────────────────────────────
-function openLaurenList() {
-  document.getElementById('laurenOverlay').style.display = 'block';
-  loadLaurenMeals();
-}
-
-function closeLaurenList() {
-  document.getElementById('laurenOverlay').style.display = 'none';
-}
-
-function loadLaurenMeals() {
-  const container = document.getElementById('laurenMealList');
-  container.innerHTML = '<div class="empty-state"><p>Loading...</p></div>';
-  db.collection('lauren_meals').orderBy('createdAt', 'asc').get().then(snap => {
-    if (snap.empty) {
-      container.innerHTML = '<div class="empty-state"><div class="icon">🦓</div><p>No meals yet. Add your first one!</p></div>';
-      return;
-    }
-    container.innerHTML = '';
-    snap.forEach(doc => {
-      const d = doc.data();
-      const el = document.createElement('div');
-      el.className = 'day-card';
-      el.style.marginBottom = '10px';
-      el.innerHTML = `
-        <div style="padding:12px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
-          <div>
-            <div style="font-weight:700;color:var(--text);font-size:15px;">${d.name}</div>
-            ${d.source ? `<div style="font-size:12px;color:#a78bfa;margin-top:3px;">${d.source}</div>` : ''}
-            ${d.notes ? `<div style="font-size:13px;color:var(--sub);margin-top:3px;">${d.notes}</div>` : ''}
-          </div>
-          <button onclick="deleteLaurenMeal('${doc.id}')" style="background:none;border:none;color:var(--sub);cursor:pointer;font-size:18px;padding:0;flex-shrink:0;">×</button>
-        </div>`;
-      container.appendChild(el);
-    });
-  });
-}
-
-async function addLaurenMeal() {
-  const name = document.getElementById('laurenMealInput').value.trim();
-  if (!name) return;
-  const source = document.getElementById('laurenMealSource').value.trim();
-  const notes = document.getElementById('laurenMealNotes').value.trim();
-  await db.collection('lauren_meals').add({
-    name,
-    source,
-    notes,
-    createdAt: firebase.firestore.FieldValue.serverTimestamp()
-  });
-  document.getElementById('laurenMealInput').value = '';
-  document.getElementById('laurenMealSource').value = '';
-  document.getElementById('laurenMealNotes').value = '';
-  loadLaurenMeals();
-  showToast('Meal added 🦓');
-}
-
-async function deleteLaurenMeal(id) {
-  await db.collection('lauren_meals').doc(id).delete();
-  loadLaurenMeals();
-}
-
-// ── ALEX'S GAIN LIST ─────────────────────────────────────────────────────
-const GAIN_ICONS = { Shake: '🥤', Snack: '🍪', Nuts: '🥜', Meal: '🍽️' };
-let gainType = 'Shake';
-
-function openGainsList() {
-  document.getElementById('gainsOverlay').style.display = 'block';
-  selectGainType(gainType);
-  loadGains();
-}
-
-function closeGainsList() {
-  document.getElementById('gainsOverlay').style.display = 'none';
-}
-
-function selectGainType(type) {
-  gainType = type;
-  document.querySelectorAll('#gainTypeRow .cook-pill').forEach(el => {
-    el.classList.toggle('active-gain', el.dataset.type === type);
-  });
-}
-
-function loadGains() {
-  const container = document.getElementById('gainsList');
-  container.innerHTML = '<div class="empty-state"><p>Loading...</p></div>';
-  db.collection('alex_gains').orderBy('createdAt', 'asc').get().then(snap => {
-    if (snap.empty) {
-      container.innerHTML = '<div class="empty-state"><div class="icon">🐧</div><p>No items yet. Add your first one!</p></div>';
-      return;
-    }
-    container.innerHTML = '';
-    snap.forEach(doc => {
-      const d = doc.data();
-      const el = document.createElement('div');
-      el.className = 'day-card';
-      el.style.marginBottom = '10px';
-      el.innerHTML = `
-        <div style="padding:12px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
-          <div>
-            <div style="font-weight:700;color:var(--text);font-size:15px;">${GAIN_ICONS[d.type] || '🐧'} ${d.name}</div>
-            <div style="margin-top:5px;display:flex;gap:6px;flex-wrap:wrap;">
-              ${d.kcal ? `<span class="gain-badge">${d.kcal} cal</span>` : ''}
-            </div>
-            ${d.notes ? `<div style="font-size:13px;color:var(--sub);margin-top:5px;">${d.notes}</div>` : ''}
-          </div>
-          <button onclick="deleteGainItem('${doc.id}')" style="background:none;border:none;color:var(--sub);cursor:pointer;font-size:18px;padding:0;flex-shrink:0;">×</button>
-        </div>`;
-      container.appendChild(el);
-    });
-  });
-}
-
-async function addGainItem() {
-  const name = document.getElementById('gainNameInput').value.trim();
-  if (!name) return;
-  const kcal = parseInt(document.getElementById('gainKcalInput').value, 10) || null;
-  const notes = document.getElementById('gainNotesInput').value.trim();
-  await db.collection('alex_gains').add({
-    type: gainType,
-    name,
-    kcal,
-    notes,
-    createdAt: firebase.firestore.FieldValue.serverTimestamp()
-  });
-  document.getElementById('gainNameInput').value = '';
-  document.getElementById('gainKcalInput').value = '';
-  document.getElementById('gainNotesInput').value = '';
-  loadGains();
-  showToast('Added to gain list 🐧');
-}
-
-async function deleteGainItem(id) {
-  await db.collection('alex_gains').doc(id).delete();
-  loadGains();
-}
-
-// ── TOAST ─────────────────────────────────────────────────────────────────
-function showToast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2200);
-}
-
-// ── INIT ──────────────────────────────────────────────────────────────────
-document.getElementById('weekNav').style.display = 'flex';
-
-// Close modal on backdrop click
-document.getElementById('mealModal').addEventListener('click', function(e) {
-  if (e.target === this) closeMealModal();
-});
-
-// ── THEME ─────────────────────────────────────────────────────────────────
-function toggleTheme() {
-  const isLight = document.body.classList.toggle('light');
-  localStorage.setItem('mealsTheme', isLight ? 'light' : 'dark');
-  document.getElementById('themeToggle').textContent = isLight ? '🌙' : '☀️';
-}
-
-(function applySavedTheme() {
-  if (localStorage.getItem('mealsTheme') === 'light') {
-    document.body.classList.add('light');
-    document.getElementById('themeToggle').textContent = '🌙';
+  // Menu card
+  const note = (S.menu && S.menu.chefNote) || '';
+  let card = `<section class="menu-card"><div class="mc-top">
+    <div class="mc-kicker">Alex's kitchen</div>
+    <h2 class="mc-title">Menu</h2>
+    <div class="mc-rule"><span></span></div>
+    ${note ? `<p class="mc-note">${esc(note)}</p>` : ''}
+    ${alex ? `<button class="mc-note-btn" onclick="openSheet('chefnote')">${note ? 'Edit note' : 'Add a note for Lauren'}</button>` : ''}
+  </div>`;
+  if (!items.length) {
+    card += `<div class="mc-empty">${alex
+      ? `<p>Nothing on the menu yet.</p><button class="btn tomato" onclick="openSheet('add')">${I.plus} Add dishes</button>`
+      : `<p>Alex hasn't written this week's menu yet.</p><button class="btn plum" onclick="go('requests','idea')">Suggest something</button>`}</div>`;
+  } else {
+    const sched = items.filter(i => i.day), any = items.filter(i => !i.day);
+    if (sched.length) card += `<div>${sched.map(dishRow).join('')}</div>`;
+    if (any.length) card += (sched.length ? '<div class="group-l">Any night this week</div>' : '') + `<div>${any.map(dishRow).join('')}</div>`;
   }
-})();
+  card += '</section>';
 
-loadMeals(() => loadWeek());
+  // Pending day suggestions, for Alex
+  const pend = items.filter(i => i.sugDay && i.sugDay !== i.day);
+  let sugBar = '';
+  if (alex && pend.length > 1) sugBar = `<div style="margin-top:12px"><button class="btn plum-soft full" onclick="acceptAll()">${I.check} Accept Lauren's ${pend.length} day suggestions</button></div>`;
+
+  // CTAs
+  const ctas = items.length ? (alex
+    ? `<div class="cta-row"><button class="btn tomato" onclick="openSheet('add')">${I.plus} Add dishes</button><button class="btn ghost" onclick="go('shop')">Shopping list</button></div>`
+    : `<div class="cta-row"><button class="btn plum" onclick="go('requests','idea')">Suggest a meal</button><button class="btn ghost" onclick="go('requests','note')">Leave a note</button></div>`) : '';
+
+  // Asks panel
+  const notes = openNotes(), ideas = openIdeas();
+  let asks = '';
+  if (notes.length || (alex && ideas.length)) {
+    asks = `<div class="panel" style="margin-top:${ctas ? 0 : 16}px"><div class="panel-h"><span class="panel-t">${alex ? 'Lauren asked for' : 'You asked for'}</span><button class="link-btn" onclick="go('requests')">See all</button></div><div class="ask-chips">
+      ${notes.slice(0, 6).map(n => `<button class="ask-chip" onclick="go('requests')">${esc(n.text.length > 44 ? n.text.slice(0, 42) + '...' : n.text)}</button>`).join('')}
+      ${alex && ideas.length ? `<button class="ask-chip idea" onclick="openSheet('add')">${ideas.length} meal idea${ideas.length > 1 ? 's' : ''} waiting</button>` : ''}
+    </div></div>`;
+  }
+  body.innerHTML = strip + card + sugBar + ctas + asks;
+}
+
+function dayChips(it) {
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  return `<div class="days">${DAYS.map((d, i) => {
+    const date = dayDate(i);
+    const cls = it.day === d ? 'set' : (it.sugDay === d ? 'sug' : '');
+    return `<button class="dchip ${cls} ${date < today ? 'past' : ''}" onclick="pickDay('${it.id}','${d}')" aria-label="${DAY_LONG[d]}"><b>${DAY_SHORT[d].slice(0, 2)}</b><i>${date.getDate()}</i></button>`;
+  }).join('')}</div>`;
+}
+function dishRow(it) {
+  const open = S.open.has(it.id);
+  const meal = it.mealId ? S.meals[it.mealId] : null;
+  const alex = S.who === 'alex';
+  const ings = (meal && meal.ingredients) || [];
+  const sub = [];
+  if (it.sugDay && it.sugDay !== it.day) sub.push(`<span class="sug-tag">${esc(NAME[it.sugBy] || 'Lauren')} suggests ${DAY_LONG[it.sugDay]}</span>`);
+  if (it.cooked) sub.push('Cooked');
+  else if (ings.length) sub.push(`${ings.length} ingredient${ings.length > 1 ? 's' : ''}`);
+  if (meal && avgRating(meal)) sub.push(`<span class="stars-ro">${starsRO(avgRating(meal))}</span>`);
+
+  let html = `<div class="dish ${it.cooked ? 'done' : ''} ${open ? 'open' : ''}" id="dish-${it.id}">
+    <button class="dish-main" onclick="toggleDish('${it.id}')">
+      <span class="dish-day ${it.day ? '' : 'any'}">${it.day ? DAY_SHORT[it.day] : 'Any'}</span>
+      <span class="dish-text"><span class="dish-name">${esc(it.name)}</span>${sub.length ? `<span class="dish-sub">${sub.join('<span>·</span>')}</span>` : ''}</span>
+      ${it.cooked ? `<span class="dish-tick">${I.check}</span>` : `<span class="chev">${I.down}</span>`}
+    </button>`;
+  if (!it.day && !open) html += `<div class="dish-inline"><div class="mini-l">${alex ? 'Pick a night' : 'Suggest a night'}</div>${dayChips(it)}</div>`;
+  if (open) {
+    html += '<div class="dish-more">';
+    html += `<div class="mini-l">${alex ? 'Which night?' : 'Suggest a night'}</div>${dayChips(it)}`;
+    if (alex && it.sugDay && it.sugDay !== it.day) html += `<div style="margin-top:8px"><button class="btn sm plum-soft" onclick="acceptSug('${it.id}')">${I.check} Move to ${DAY_LONG[it.sugDay]}</button></div>`;
+    if (ings.length) html += `<div class="mini-l">Ingredients</div><div class="tags">${ings.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div>`;
+    const notes = [it.note, meal && meal.notes].filter(Boolean);
+    if (notes.length) html += `<div class="mini-l">Notes</div><div class="note-box">${esc(notes.join('\n'))}</div>`;
+    if (it.cooked && meal) {
+      const f = S.who === 'lauren' ? 'ratingLauren' : 'ratingAlex';
+      const r = meal[f] || (f === 'ratingAlex' ? meal.rating : 0) || 0;
+      html += `<div class="mini-l">Your verdict</div><div class="stars">${[1,2,3,4,5].map(s => `<button class="star ${s <= r ? 'on' : ''}" onclick="rate('${meal.id}',${s})">★</button>`).join('')}</div>`;
+    }
+    html += '<div class="row-btns">';
+    html += `<button class="btn sm soft ${it.cooked ? 'on' : ''}" onclick="toggleCooked('${it.id}')">${I.check} ${it.cooked ? 'Cooked' : 'Mark cooked'}</button>`;
+    if (meal && isUrl(meal.source)) html += `<a class="btn sm soft" href="${esc(meal.source)}" target="_blank" rel="noopener">${I.link} Recipe</a>`;
+    if (alex && meal) html += `<button class="btn sm soft" onclick="openSheet('meal','${meal.id}')">${I.edit} Edit</button>`;
+    if (alex) html += `<button class="btn sm danger" onclick="removeDish('${it.id}')">${I.trash} Remove</button>`;
+    html += '</div></div>';
+  }
+  return html + '</div>';
+}
+function toggleDish(id) { S.open.has(id) ? S.open.delete(id) : S.open.add(id); render(); }
+function jumpDay(d) {
+  const it = menuItems().find(i => i.day === d) || menuItems().find(i => i.sugDay === d);
+  if (!it) { toast(`Nothing on ${DAY_LONG[d]} yet`); return; }
+  S.open.add(it.id); renderNow();
+  const el = document.getElementById('dish-' + it.id);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+// MENU ACTIONS
+const mergeItem = (id, patch) => DB.merge('menu/' + WK(), { items: { [id]: patch } });
+const findItem = id => menuItems().find(i => i.id === id);
+function pickDay(id, d) {
+  const it = findItem(id); if (!it) return;
+  haptic();
+  if (S.who === 'alex') {
+    const nd = it.day === d ? '' : d;
+    const patch = { day: nd };
+    if (it.sugDay && it.sugDay === nd) Object.assign(patch, { sugDay: DEL, sugBy: DEL });
+    mergeItem(id, patch);
+  } else {
+    if (it.day === d && !it.sugDay) { toast(`Already on ${DAY_LONG[d]}`); return; }
+    if (it.sugDay === d) { mergeItem(id, { sugDay: DEL, sugBy: DEL }); return; }
+    if (it.day === d) { mergeItem(id, { sugDay: DEL, sugBy: DEL }); return; }
+    mergeItem(id, { sugDay: d, sugBy: S.who || 'lauren' });
+    toast(`Suggested ${DAY_LONG[d]}`);
+  }
+}
+function acceptSug(id) { const it = findItem(id); if (it && it.sugDay) { mergeItem(id, { day: it.sugDay, sugDay: DEL, sugBy: DEL }); toast(`Moved to ${DAY_LONG[it.sugDay]}`); } }
+function acceptAll() {
+  const items = {};
+  menuItems().filter(i => i.sugDay && i.sugDay !== i.day).forEach(i => items[i.id] = { day: i.sugDay, sugDay: DEL, sugBy: DEL });
+  DB.merge('menu/' + WK(), { items }); toast('Days updated'); haptic();
+}
+function toggleCooked(id) {
+  const it = findItem(id); if (!it) return;
+  mergeItem(id, { cooked: !it.cooked }); haptic();
+  if (!it.cooked && it.mealId) toast('Nice. Give it a rating while it is fresh');
+}
+function removeDish(id) {
+  const it = findItem(id); if (!it) return;
+  const { id: _, ...keep } = it;
+  S.open.delete(id);
+  DB.merge('menu/' + WK(), { items: { [id]: DEL } });
+  const wk = WK();
+  toast(`Removed ${it.name}`, () => DB.merge('menu/' + wk, { items: { [id]: keep } }));
+}
+async function addMealToMenu(mealId, extra = {}) {
+  const m = S.meals[mealId]; if (!m) return;
+  if (onMenu(mealId)) { toast('Already on the menu'); return; }
+  await DB.merge('menu/' + WK(), { items: { [uid()]: { name: m.name, mealId, day: '', order: Date.now(), ...extra } } });
+  haptic(); toast(`Added ${m.name}`);
+}
+async function createMeal(fields) {
+  return DB.add('meals', { name: fields.name, source: fields.source || '', notes: fields.notes || '', ingredients: fields.ingredients || [], ratingAlex: 0, ratingLauren: 0, createdAt: new Date(), updatedAt: new Date() });
+}
+async function addNewDish(name) {
+  name = name.trim(); if (!name) return;
+  const id = await createMeal({ name });
+  if (!id) return;
+  S.meals[id] = S.meals[id] || { id, name, ingredients: [] };
+  await DB.merge('menu/' + WK(), { items: { [uid()]: { name, mealId: id, day: '', order: Date.now() } } });
+  S.addQuery = ''; const inp = $('#addSearch'); if (inp) inp.value = '';
+  haptic(); toast(`Added ${name} to the menu and library`);
+}
+async function ideaToMeal(idea) {
+  if (idea.mealId && S.meals[idea.mealId]) return idea.mealId;
+  const id = await createMeal({ name: idea.name, source: idea.source, notes: idea.notes });
+  if (id) S.meals[id] = S.meals[id] || { id, name: idea.name, ingredients: [] };
+  return id;
+}
+async function ideaToMenu(ideaId) {
+  const idea = S.ideas.find(i => i.id === ideaId); if (!idea) return;
+  const mealId = await ideaToMeal(idea); if (!mealId) return;
+  await DB.merge('lauren_meals/' + ideaId, { status: 'menu', mealId, doneAt: Date.now(), doneWeek: WK() });
+  await DB.merge('menu/' + WK(), { items: { [uid()]: { name: idea.name, mealId, day: '', order: Date.now(), fromIdea: ideaId } } });
+  haptic(); toast(`${idea.name} is on the menu`);
+}
+async function ideaToLibrary(ideaId) {
+  const idea = S.ideas.find(i => i.id === ideaId); if (!idea) return;
+  const mealId = await ideaToMeal(idea); if (!mealId) return;
+  await DB.merge('lauren_meals/' + ideaId, { status: 'library', mealId, doneAt: Date.now() });
+  toast('Saved to the library for another week');
+}
+function ideaPass(ideaId) {
+  DB.merge('lauren_meals/' + ideaId, { status: 'declined', doneAt: Date.now() });
+  toast('Passed', () => DB.merge('lauren_meals/' + ideaId, { status: 'new', doneAt: DEL }));
+}
+function ideaReopen(ideaId) { DB.merge('lauren_meals/' + ideaId, { status: 'new', doneAt: DEL }); }
+function deleteIdea(ideaId) {
+  const idea = S.ideas.find(i => i.id === ideaId); if (!idea) return;
+  const { id, ...keep } = idea;
+  DB.del('lauren_meals/' + ideaId);
+  toast('Deleted', () => DB.merge('lauren_meals/' + ideaId, keep));
+}
+
+// REQUESTS
+function setCompose(k) {
+  S.compose = k;
+  $('#segIdea').classList.toggle('on', k === 'idea');
+  $('#segNote').classList.toggle('on', k === 'note');
+  $('#composeIdea').style.display = k === 'idea' ? '' : 'none';
+  $('#composeNote').style.display = k === 'note' ? '' : 'none';
+}
+function renderQuick() {
+  const txt = $('#noteText').value.toLowerCase();
+  $('#quickNotes').innerHTML = QUICK_NOTES.map(q => `<button class="${txt.includes(q.toLowerCase()) ? 'on' : ''}" onclick="quickNote(this.textContent)">${esc(q)}</button>`).join('');
+}
+function quickNote(q) {
+  const ta = $('#noteText');
+  const v = ta.value.trim();
+  if (v.toLowerCase().includes(q.toLowerCase())) ta.value = v.replace(new RegExp('(,\\s*)?' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), '').replace(/^,\s*/, '');
+  else ta.value = v ? `${v}, ${q.toLowerCase()}` : q;
+  renderQuick(); haptic();
+}
+async function submitIdea() {
+  const name = $('#ideaName').value.trim();
+  if (!name) { toast('Give the idea a name'); $('#ideaName').focus(); return; }
+  await DB.add('lauren_meals', { name, source: $('#ideaSrc').value.trim(), notes: $('#ideaNotes').value.trim(), status: 'new', by: S.who || 'lauren', createdAt: new Date() });
+  ['#ideaName', '#ideaSrc', '#ideaNotes'].forEach(s => $(s).value = '');
+  haptic(); toast(S.who === 'alex' ? 'Idea saved' : 'Sent to the chef');
+}
+async function submitNote() {
+  const text = $('#noteText').value.trim();
+  if (!text) { toast('Write a note first'); return; }
+  await DB.add('comments', { text, from: S.who || 'lauren', at: Date.now(), wk: WK(), status: 'open' });
+  $('#noteText').value = ''; renderQuick();
+  haptic(); toast(S.who === 'alex' ? 'Note saved' : 'Sent to the chef');
+}
+function noteDone(id) { DB.merge('comments/' + id, { status: 'done', doneAt: Date.now() }); toast('Marked as noted', () => DB.merge('comments/' + id, { status: 'open' })); haptic(); }
+function noteReopen(id) { DB.merge('comments/' + id, { status: 'open' }); }
+function deleteNote(id) {
+  const c = S.comments.find(x => x.id === id); if (!c) return;
+  const { id: _, ...keep } = c;
+  DB.del('comments/' + id);
+  toast('Deleted', () => DB.merge('comments/' + id, keep));
+}
+
+function renderRequests() {
+  const alex = S.who === 'alex';
+  $('#reqKicker').textContent = alex ? 'From Lauren' : 'For the chef';
+  $('#reqSub').textContent = alex ? 'Meal ideas and notes. Put ideas on the menu, save them for later, or pass.' : 'Send Alex meal ideas, or a note like "more veg". You can also suggest nights on the menu.';
+  const items = [
+    ...S.ideas.map(i => ({ kind: 'idea', t: toMs(i.createdAt), done: !ideaOpen(i), d: i })),
+    ...S.comments.map(c => ({ kind: 'note', t: toMs(c.at), done: c.status === 'done', d: c })),
+  ];
+  const open = items.filter(x => !x.done).sort((a, b) => b.t - a.t);
+  const done = items.filter(x => x.done).sort((a, b) => (toMs(b.d.doneAt) || b.t) - (toMs(a.d.doneAt) || a.t));
+  let html = '';
+  if (!open.length) html += `<div class="empty"><div class="art">${alex ? 'All caught up' : 'Nothing waiting'}</div><div>${alex ? 'No open requests from Lauren.' : 'Anything you send shows up here until Alex has dealt with it.'}</div></div>`;
+  else html += open.map(reqCard).join('');
+  if (done.length) {
+    html += `<button class="fold ${S.showDone ? 'open' : ''}" onclick="S.showDone=!S.showDone;render()">Dealt with (${done.length})<span class="chev">${I.down}</span></button>`;
+    if (S.showDone) html += done.slice(0, 40).map(reqCard).join('');
+  }
+  $('#reqList').innerHTML = html;
+}
+function reqCard(x) {
+  const alex = S.who === 'alex', d = x.d;
+  const from = d.by || d.from || 'lauren';
+  const mine = (from === 'partner' ? 'lauren' : from) === S.who;
+  let status = '';
+  if (x.kind === 'idea') status = { menu: '<span class="pill ok">On the menu</span>', library: '<span class="pill ok">Saved for later</span>', declined: '<span class="pill no">Passed</span>' }[d.status] || '';
+  else if (x.done) status = '<span class="pill ok">Noted</span>';
+  let h = `<div class="req" style="${x.done ? 'opacity:0.75' : ''}"><div class="req-top">
+    <span class="pill ${x.kind}">${x.kind === 'idea' ? 'Meal idea' : 'Note'}</span>${status}
+    <span class="req-meta">${AVATAR[from] || ''} ${esc(NAME[from] || '')} · ${ago(x.t)}
+      ${(mine || alex) ? `<button class="x-btn" onclick="${x.kind === 'idea' ? 'deleteIdea' : 'deleteNote'}('${d.id}')" aria-label="Delete">${I.x}</button>` : ''}</span>
+  </div>`;
+  if (x.kind === 'idea') {
+    h += `<div class="req-name">${esc(d.name)}</div>`;
+    if (d.source) h += isUrl(d.source) ? `<a class="req-src" href="${esc(d.source)}" target="_blank" rel="noopener">${esc(domain(d.source))}</a>` : `<div class="req-notes">${esc(d.source)}</div>`;
+    if (d.notes) h += `<div class="req-notes">${esc(d.notes)}</div>`;
+    if (alex && !x.done) h += `<div class="row-btns">
+      <button class="btn sm tomato" onclick="ideaToMenu('${d.id}')">${I.plus} This week</button>
+      <button class="btn sm soft" onclick="ideaToLibrary('${d.id}')">${I.later} Later</button>
+      <button class="btn sm soft" onclick="ideaPass('${d.id}')">Pass</button></div>`;
+    if (alex && x.done) h += `<div class="row-btns"><button class="btn sm soft" onclick="ideaReopen('${d.id}')">Reopen</button></div>`;
+  } else {
+    h += `<div class="req-text">${esc(d.text)}</div>`;
+    if (d.reply) h += `<div class="reply"><b>${esc(NAME[d.replyBy] || 'Alex')}:</b> ${esc(d.reply)}</div>`;
+    if (alex && !x.done) h += `<div class="row-btns"><button class="btn sm herb" onclick="noteDone('${d.id}')">${I.check} Noted</button><button class="btn sm soft" onclick="openSheet('reply','${d.id}')">${I.reply} Reply</button></div>`;
+    if (alex && x.done) h += `<div class="row-btns"><button class="btn sm soft" onclick="noteReopen('${d.id}')">Reopen</button></div>`;
+  }
+  return h + '</div>';
+}
+
+// LIBRARY
+function setLibSort(s) { S.libSort = s; document.querySelectorAll('#libSort button').forEach(b => b.classList.toggle('on', b.dataset.s === s)); renderLibrary(); }
+function renderLibrary() {
+  const q = ($('#libSearch').value || '').trim().toLowerCase();
+  let meals = Object.values(S.meals).filter(m => m.name);
+  $('#libKicker').textContent = `${meals.length} dish${meals.length === 1 ? '' : 'es'}`;
+  if (q) meals = meals.filter(m => m.name.toLowerCase().includes(q) || (m.ingredients || []).some(i => i.toLowerCase().includes(q)));
+  const sorts = {
+    top: (a, b) => avgRating(b) - avgRating(a) || a.name.localeCompare(b.name),
+    az: (a, b) => a.name.localeCompare(b.name),
+    new: (a, b) => toMs(b.createdAt) - toMs(a.createdAt),
+  };
+  meals.sort(sorts[S.libSort]);
+  if (!meals.length) { $('#libList').innerHTML = `<div class="empty"><div class="art">${q ? 'No matches' : 'An empty cookbook'}</div><div>${q ? 'Try another word.' : 'Add the dishes you cook.'}</div></div>`; return; }
+  $('#libList').innerHTML = meals.map(mealCard).join('');
+}
+function mealCard(m) {
+  const open = S.libOpen.has(m.id), r = avgRating(m), ings = m.ingredients || [];
+  const meta = [];
+  if (r) meta.push(`<span class="stars-ro">${starsRO(r)}</span>`);
+  if (ings.length) meta.push(`${ings.length} ingredient${ings.length > 1 ? 's' : ''}`);
+  if (m.source) meta.push(isUrl(m.source) ? esc(domain(m.source)) : esc(m.source));
+  if (onMenu(m.id)) meta.push('<span class="on-menu">On the menu</span>');
+  let h = `<div class="meal ${open ? 'open' : ''}"><button class="meal-main" onclick="toggleLib('${m.id}')"><div class="meal-txt"><div class="meal-name">${esc(m.name)}</div>${meta.length ? `<div class="meal-meta">${meta.join('<span>·</span>')}</div>` : ''}</div><span class="chev">${I.down}</span></button>`;
+  if (open) {
+    h += '<div class="meal-body">';
+    if (ings.length) h += `<div class="mini-l">Ingredients</div><div class="tags">${ings.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div>`;
+    if (m.notes) h += `<div class="mini-l">Notes</div><div class="note-box">${esc(m.notes)}</div>`;
+    if (isUrl(m.source)) h += `<div class="mini-l">Recipe</div><a class="src-link" href="${esc(m.source)}" target="_blank" rel="noopener">${esc(domain(m.source))}</a>`;
+    h += `<div class="mini-l">Ratings</div>`;
+    [['alex', m.ratingAlex || m.rating || 0], ['lauren', m.ratingLauren || 0]].forEach(([w, val]) => {
+      h += `<div class="rate-row"><span class="who">${AVATAR[w]} ${NAME[w]}</span><div class="stars">${[1,2,3,4,5].map(s => `<button class="star ${s <= val ? 'on' : ''}" onclick="rate('${m.id}',${s},'${w}')">★</button>`).join('')}</div></div>`;
+    });
+    h += '<div class="row-btns">';
+    h += onMenu(m.id) ? `<button class="btn sm soft on" onclick="go('menu')">${I.check} On the menu</button>` : `<button class="btn sm tomato" onclick="addMealToMenu('${m.id}')">${I.plus} Add to ${weekOffset() === 0 ? 'this week' : weekTitle().toLowerCase()}</button>`;
+    h += `<button class="btn sm soft" onclick="openSheet('meal','${m.id}')">${I.edit} Edit</button>`;
+    h += `<button class="btn sm danger" onclick="deleteMeal('${m.id}')">${I.trash} Delete</button>`;
+    h += '</div></div>';
+  }
+  return h + '</div>';
+}
+function toggleLib(id) { S.libOpen.has(id) ? S.libOpen.delete(id) : S.libOpen.add(id); render(); }
+function rate(id, stars, who) {
+  who = who || (S.who === 'lauren' ? 'lauren' : 'alex');
+  const m = S.meals[id]; if (!m) return;
+  const f = who === 'lauren' ? 'ratingLauren' : 'ratingAlex';
+  const cur = m[f] || (f === 'ratingAlex' ? m.rating : 0) || 0;
+  const v = cur === stars ? 0 : stars;
+  DB.merge('meals/' + id, { [f]: v }); haptic();
+  toast(v ? `${NAME[who]}: ${v} star${v > 1 ? 's' : ''}` : `${NAME[who]}: rating cleared`);
+}
+function deleteMeal(id) {
+  const m = S.meals[id]; if (!m) return;
+  if (!confirm(`Delete ${m.name} from the library?`)) return;
+  const { id: _, ...keep } = m;
+  DB.del('meals/' + id);
+  toast('Deleted', () => DB.merge('meals/' + id, keep));
+}
+
+// SHOP
+function shopData() {
+  const custom = ((S.shop && S.shop.items) || []);
+  const map = new Map();
+  menuItems().forEach(it => {
+    const m = it.mealId && S.meals[it.mealId]; if (!m) return;
+    (m.ingredients || []).forEach(ing => {
+      const k = ing.trim().toLowerCase(); if (!k) return;
+      if (!map.has(k)) map.set(k, { name: ing.trim(), from: [] });
+      map.get(k).from.push((it.day ? DAY_SHORT[it.day] + ': ' : '') + it.name);
+    });
+  });
+  return { custom, fromMeals: [...map.values()].sort((a, b) => a.name.localeCompare(b.name)) };
+}
+function renderShop() {
+  $('#shopWeek').innerHTML = weekNavHTML();
+  const { custom, fromMeals } = shopData();
+  const checked = (S.shop && S.shop.checked) || {};
+  const total = custom.length + fromMeals.length;
+  const got = custom.filter(n => checked[hkey('c:' + n)]).length + fromMeals.filter(x => checked[hkey(x.name)]).length;
+  let h = total ? `<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--ink-2);margin-bottom:6px"><span>${got} of ${total} in the basket</span>${got ? '<button class="link-btn" onclick="clearGot()">Clear ticks</button>' : ''}</div><div class="progress"><i style="width:${total ? got / total * 100 : 0}%"></i></div>` : '';
+  if (fromMeals.length) {
+    h += '<div class="group-l" style="margin-bottom:8px">From the menu</div><div class="shop-list">';
+    h += fromMeals.map(x => { const k = hkey(x.name); return `<div class="si ${checked[k] ? 'got' : ''}"><button class="si-check" onclick="toggleGot('${k}')" aria-label="Tick">${I.check}</button><button class="si-body" onclick="toggleGot('${k}')"><div class="si-name">${esc(x.name)}</div><div class="si-from">${esc(x.from.join(', '))}</div></button></div>`; }).join('');
+    h += '</div>';
+  }
+  if (custom.length) {
+    h += '<div class="group-l" style="margin-bottom:8px">Extras</div><div class="shop-list">';
+    h += custom.map((n, i) => { const k = hkey('c:' + n); return `<div class="si ${checked[k] ? 'got' : ''}"><button class="si-check" onclick="toggleGot('${k}')" aria-label="Tick">${I.check}</button><button class="si-body" onclick="toggleGot('${k}')"><div class="si-name">${esc(n)}</div></button><button class="x-btn" onclick="removeShopItem(${i})" aria-label="Remove">${I.x}</button></div>`; }).join('');
+    h += '</div>';
+  }
+  if (!total) h += '<div class="empty"><div class="art">Nothing to buy yet</div><div>Ingredients from the menu land here, plus anything you add.</div></div>';
+  $('#shopBody').innerHTML = h;
+}
+function toggleGot(k) { const c = (S.shop && S.shop.checked) || {}; DB.merge('shop/' + WK(), { checked: { [k]: c[k] ? DEL : true } }); haptic(); }
+function clearGot() { const c = (S.shop && S.shop.checked) || {}; const o = {}; Object.keys(c).forEach(k => o[k] = DEL); DB.merge('shop/' + WK(), { checked: o }); }
+function addShopItem() {
+  const inp = $('#shopInput'), v = inp.value.trim(); if (!v) return;
+  DB.merge('shop/' + WK(), { items: [...((S.shop && S.shop.items) || []), v] });
+  inp.value = ''; inp.focus(); haptic();
+}
+function removeShopItem(i) { DB.merge('shop/' + WK(), { items: ((S.shop && S.shop.items) || []).filter((_, j) => j !== i) }); }
+
+// ── SHEETS ───────────────────────────────────────────────────────────────
+const closeBtn = `<button class="ib" onclick="closeSheet()" aria-label="Close">${I.x}</button>`;
+const SHEETS = {
+  who: () => `<div class="grabber"></div><div class="sheet-h"><div><div class="sheet-t">Who's this?</div><div class="sheet-s">So the app knows who is cooking and who is asking. You can change it later.</div></div></div>
+    <div class="who-grid">
+      <button class="who-card alex ${S.who === 'alex' ? 'on' : ''}" onclick="setWho('alex')"><div class="em">🐧</div><div class="nm">Alex</div><div class="rl">The chef</div></button>
+      <button class="who-card lauren ${S.who === 'lauren' ? 'on' : ''}" onclick="setWho('lauren')"><div class="em">🦓</div><div class="nm">Lauren</div><div class="rl">Eats, asks, advises</div></button>
+    </div>`,
+
+  more: () => {
+    const t = localStorage.getItem('mealsTheme2') || 'auto';
+    return `<div class="grabber"></div><div class="sheet-h"><div class="sheet-t">Settings</div>${closeBtn}</div>
+      <div class="mini-l">You are</div>
+      <div class="seg"><button class="${S.who === 'alex' ? 'on' : ''}" onclick="setWho('alex',true)">🐧 Alex</button><button class="${S.who === 'lauren' ? 'on' : ''}" onclick="setWho('lauren',true)">🦓 Lauren</button></div>
+      <div class="mini-l" style="margin-top:16px">Appearance</div>
+      <div class="seg">${['auto','light','dark'].map(m => `<button class="${t === m ? 'on' : ''}" onclick="setTheme('${m}')">${m[0].toUpperCase() + m.slice(1)}</button>`).join('')}</div>
+      <div style="margin-top:18px">
+        <button class="menu-row" onclick="openSheet('gains')">🐧 Alex's gain list<span class="chev">${I.down}</span></button>
+        <button class="menu-row" onclick="openSheet('feedback')">Feedback on the app<span class="chev">${I.down}</span></button>
+      </div>
+      <p style="font-size:12.5px;color:var(--ink-3);margin-top:14px">${LOCAL ? 'Local test mode: saved in this browser only.' : 'Synced live between both phones.'}</p>`;
+  },
+
+  add: () => `<div class="grabber"></div><div class="sheet-h"><div><div class="sheet-t">Add to the menu</div><div class="sheet-s">${weekTitle()}, ${weekRange()}</div></div>${closeBtn}</div>
+    <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input class="inp" id="addSearch" placeholder="Search, or type a new dish" autocomplete="off" oninput="S.addQuery=this.value;refreshSheet()" onkeydown="if(event.key==='Enter')addEnter()"></div>
+    <div id="addList"></div>`,
+
+  meal: (id) => {
+    const m = id ? S.meals[id] : null;
+    S.mealDraft = { id, ingredients: [...((m && m.ingredients) || [])] };
+    return `<div class="grabber"></div><div class="sheet-h"><div class="sheet-t">${m ? 'Edit dish' : 'New dish'}</div>${closeBtn}</div>
+      <div class="field"><label for="mName">Name</label><input class="inp" id="mName" value="${esc(m ? m.name : '')}" placeholder="e.g. Chicken katsu" autocomplete="off"></div>
+      <div class="field"><label for="mSrc">Recipe link or source</label><input class="inp" id="mSrc" value="${esc(m ? m.source || '' : '')}" placeholder="https://... or 'Ottolenghi Simple p.112'" autocomplete="off"></div>
+      <div class="field"><label for="mIng">Ingredients</label>
+        <div style="display:flex;gap:8px"><input class="inp" id="mIng" placeholder="Type one, or paste a list with commas" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();addIng()}"><button class="btn" onclick="addIng()" aria-label="Add ingredient">${I.plus}</button></div>
+        <div class="chips-edit" id="mChips"></div></div>
+      <div class="field"><label for="mNotes">Notes</label><textarea class="inp" id="mNotes" placeholder="Tips, swaps, how long it takes">${esc(m ? m.notes || '' : '')}</textarea></div>
+      <div class="row-btns" style="margin-top:6px">${m ? '' : `<button class="btn ghost" style="flex:1" onclick="saveMeal(false)">Save</button>`}<button class="btn tomato" style="flex:2" onclick="saveMeal(${m ? 'false' : 'true'})">${m ? 'Save changes' : 'Save and add to menu'}</button></div>`;
+  },
+
+  chefnote: () => `<div class="grabber"></div><div class="sheet-h"><div><div class="sheet-t">Note for Lauren</div><div class="sheet-s">Shown at the top of ${weekTitle().toLowerCase()}'s menu.</div></div>${closeBtn}</div>
+    <div class="field"><textarea class="inp" id="chefNote" placeholder="e.g. Veg-heavy week as requested. Friday is a surprise.">${esc((S.menu && S.menu.chefNote) || '')}</textarea></div>
+    <button class="btn tomato full" onclick="saveChefNote()">Save note</button>`,
+
+  reply: (id) => {
+    const c = S.comments.find(x => x.id === id) || {};
+    return `<div class="grabber"></div><div class="sheet-h"><div><div class="sheet-t">Reply</div><div class="sheet-s">"${esc(c.text || '')}"</div></div>${closeBtn}</div>
+      <div class="field"><textarea class="inp" id="replyText" placeholder="e.g. Done: roast veg on Wednesday">${esc(c.reply || '')}</textarea></div>
+      <button class="btn tomato full" onclick="saveReply('${id}')">Send and mark as noted</button>`;
+  },
+
+  gains: () => `<div class="grabber"></div><div class="sheet-h"><div><div class="sheet-t">Alex's gain list</div><div class="sheet-s">Shakes, snacks, nuts, anything to bulk up.</div></div>${closeBtn}</div>
+    <div class="seg" id="gainSeg" style="margin-bottom:12px">${GAIN_TYPES.map(t => `<button data-t="${t}" class="${S.gainType === t ? 'on' : ''}" onclick="setGainType('${t}')">${t}</button>`).join('')}</div>
+    <div class="field"><input class="inp" id="gName" placeholder="e.g. Peanut butter banana shake" autocomplete="off"></div>
+    <div style="display:flex;gap:8px" class="field"><input class="inp" id="gKcal" type="number" inputmode="numeric" placeholder="Calories" style="flex:1"><input class="inp" id="gNotes" placeholder="Notes" style="flex:2" autocomplete="off"></div>
+    <button class="btn full" onclick="addGain()">Add</button>
+    <div id="gainList" style="margin-top:14px"></div>`,
+
+  feedback: () => `<div class="grabber"></div><div class="sheet-h"><div><div class="sheet-t">For the (hot) developer</div><div class="sheet-s">Bugs, wishes and complaints about the app itself.</div></div>${closeBtn}</div>
+    <div class="field"><textarea class="inp" id="fbText" placeholder="Tell the developer what you think"></textarea></div>
+    <button class="btn full" onclick="sendFeedback()">Send</button>
+    <div id="fbList" style="margin-top:14px"></div>`,
+};
+
+function openSheet(kind, arg) {
+  S.sheet = { kind, arg };
+  S.sheetLocked = kind === 'who' && !S.who;
+  if (kind === 'add') S.addQuery = '';
+  $('#sheet').innerHTML = SHEETS[kind](arg);
+  $('#sheetWrap').classList.add('on');
+  document.body.classList.add('locked');
+  $('#sheet').scrollTop = 0;
+  refreshSheet();
+  if (kind === 'meal') renderIngChips();
+  const focus = { add: '#addSearch', chefnote: '#chefNote', reply: '#replyText' }[kind];
+  if (focus && matchMedia('(pointer:fine)').matches) setTimeout(() => $(focus) && $(focus).focus(), 350);
+}
+function closeSheet() {
+  S.sheet = null;
+  $('#sheetWrap').classList.remove('on');
+  document.body.classList.remove('locked');
+}
+function refreshSheet() {
+  if (!S.sheet) return;
+  const k = S.sheet.kind;
+  if (k === 'add') renderAddList();
+  if (k === 'gains') renderGains();
+  if (k === 'feedback') renderFeedback();
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.sheet && !S.sheetLocked) closeSheet(); });
+
+// Add sheet
+function renderAddList() {
+  const el = $('#addList'); if (!el) return;
+  const q = S.addQuery.trim().toLowerCase();
+  const match = s => !q || String(s || '').toLowerCase().includes(q);
+  const ideas = openIdeas().filter(i => match(i.name));
+  const meals = Object.values(S.meals).filter(m => m.name && match(m.name)).sort((a, b) => avgRating(b) - avgRating(a) || a.name.localeCompare(b.name));
+  let h = '';
+  const exact = Object.values(S.meals).some(m => (m.name || '').toLowerCase() === q);
+  if (q && !exact) h += `<div class="sec-l">New</div><button class="pick new" onclick="addNewDish(S.addQuery)"><div class="pick-t"><div class="pick-n">${esc(S.addQuery.trim())}</div><div class="pick-m">Add as a new dish (saved to the library too)</div></div><span class="pick-add">${I.plus}</span></button>`;
+  if (ideas.length) h += `<div class="sec-l" style="color:var(--plum)">Lauren's ideas</div>` + ideas.map(i => `<button class="pick" onclick="ideaToMenu('${i.id}')"><div class="pick-t"><div class="pick-n">${esc(i.name)}</div><div class="pick-m">${esc([NAME[i.by] || 'Lauren', ago(toMs(i.createdAt)), i.notes].filter(Boolean).join(' · '))}</div></div><span class="pick-add">${I.plus}</span></button>`).join('');
+  if (meals.length) h += `<div class="sec-l">From the library</div>` + meals.map(m => {
+    const on = onMenu(m.id), r = avgRating(m);
+    return `<button class="pick ${on ? 'added' : ''}" onclick="addMealToMenu('${m.id}')"><div class="pick-t"><div class="pick-n">${esc(m.name)}</div><div class="pick-m">${on ? 'On the menu' : (r ? `<span class="stars-ro">${starsRO(r)}</span>` : 'Not rated yet')}</div></div><span class="pick-add">${on ? I.check : I.plus}</span></button>`;
+  }).join('');
+  if (!h) h = '<div class="empty"><div>Type a dish name to add it.</div></div>';
+  el.innerHTML = h;
+}
+function addEnter() {
+  const q = S.addQuery.trim().toLowerCase(); if (!q) return;
+  const m = Object.values(S.meals).find(x => (x.name || '').toLowerCase() === q);
+  m ? addMealToMenu(m.id) : addNewDish(S.addQuery);
+}
+
+// Meal editor
+function addIng() {
+  const inp = $('#mIng');
+  inp.value.split(/[,\n]/).map(s => s.trim()).filter(Boolean).forEach(v => { if (!S.mealDraft.ingredients.some(x => x.toLowerCase() === v.toLowerCase())) S.mealDraft.ingredients.push(v); });
+  inp.value = ''; inp.focus(); renderIngChips();
+}
+function removeIng(i) { S.mealDraft.ingredients.splice(i, 1); renderIngChips(); }
+function renderIngChips() { $('#mChips').innerHTML = S.mealDraft.ingredients.map((x, i) => `<span class="chip-e">${esc(x)}<button onclick="removeIng(${i})" aria-label="Remove">×</button></span>`).join(''); }
+async function saveMeal(addToMenu) {
+  const name = $('#mName').value.trim();
+  if (!name) { toast('Give the dish a name'); return; }
+  if ($('#mIng').value.trim()) addIng();
+  const data = { name, source: $('#mSrc').value.trim(), notes: $('#mNotes').value.trim(), ingredients: S.mealDraft.ingredients };
+  const id = S.mealDraft.id;
+  if (id) {
+    await DB.merge('meals/' + id, { ...data, updatedAt: new Date() });
+    // keep menu item names in step with the library
+    const items = {}; menuItems().filter(i => i.mealId === id && i.name !== name).forEach(i => items[i.id] = { name });
+    if (Object.keys(items).length) DB.merge('menu/' + WK(), { items });
+    toast('Saved');
+  } else {
+    const newId = await createMeal(data);
+    if (newId && addToMenu) await DB.merge('menu/' + WK(), { items: { [uid()]: { name, mealId: newId, day: '', order: Date.now() } } });
+    toast(addToMenu ? `Added ${name} to the menu` : 'Saved to the library');
+  }
+  haptic(); closeSheet();
+}
+function saveChefNote() { DB.merge('menu/' + WK(), { chefNote: $('#chefNote').value.trim() }); closeSheet(); toast('Note saved'); }
+function saveReply(id) {
+  const t = $('#replyText').value.trim();
+  DB.merge('comments/' + id, { reply: t || DEL, replyBy: S.who || 'alex', status: 'done', doneAt: Date.now() });
+  closeSheet(); toast('Replied');
+}
+
+// Gains
+function setGainType(t) { S.gainType = t; document.querySelectorAll('#gainSeg button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); }
+function renderGains() {
+  const el = $('#gainList'); if (!el) return;
+  const list = [...S.gains].sort((a, b) => toMs(a.createdAt) - toMs(b.createdAt));
+  el.innerHTML = list.length ? list.map(g => `<div class="pick"><div class="pick-t"><div class="pick-n">${esc(g.name)}</div><div class="pick-m">${esc(g.type || '')}${g.kcal ? ` · <span class="kcal">${esc(g.kcal)} kcal</span>` : ''}${g.notes ? ' · ' + esc(g.notes) : ''}</div></div><button class="x-btn" onclick="DB.del('alex_gains/${g.id}')" aria-label="Delete">${I.x}</button></div>`).join('') : '<div class="empty"><div>Nothing on the list yet.</div></div>';
+}
+async function addGain() {
+  const name = $('#gName').value.trim(); if (!name) return;
+  await DB.add('alex_gains', { type: S.gainType, name, kcal: parseInt($('#gKcal').value, 10) || null, notes: $('#gNotes').value.trim(), createdAt: new Date() });
+  ['#gName', '#gKcal', '#gNotes'].forEach(s => $(s).value = ''); toast('Added');
+}
+
+// App feedback
+function renderFeedback() {
+  const el = $('#fbList'); if (!el) return;
+  const list = [...S.feedback].sort((a, b) => toMs(b.createdAt) - toMs(a.createdAt));
+  el.innerHTML = list.map(f => `<div class="pick"><div class="pick-t"><div style="font-size:14.5px">${esc(f.text)}</div><div class="pick-m">${AVATAR[f.from] || ''} ${esc(NAME[f.from] || '')} · ${ago(toMs(f.createdAt))}</div></div></div>`).join('');
+}
+async function sendFeedback() {
+  const text = $('#fbText').value.trim(); if (!text) return;
+  await DB.add('feedback', { text, from: S.who === 'lauren' ? 'partner' : (S.who || 'alex'), createdAt: new Date() });
+  $('#fbText').value = ''; toast('Sent');
+}
+
+// ── NAV, IDENTITY, THEME ─────────────────────────────────────────────────
+function go(tab, compose) {
+  const run = () => {
+    S.tab = tab;
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'view-' + tab));
+    document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
+    if (compose) setCompose(compose);
+    window.scrollTo(0, 0);
+  };
+  closeSheet();
+  if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(run); else run();
+  if (compose) setTimeout(() => $(compose === 'idea' ? '#ideaName' : '#noteText').focus(), 300);
+}
+function setWho(w, stay) {
+  S.who = w; localStorage.setItem('mealsWho', w); S.sheetLocked = false;
+  haptic(); render();
+  if (stay) openSheet('more'); else closeSheet();
+}
+function setTheme(m) {
+  localStorage.setItem('mealsTheme2', m);
+  applyTheme(); openSheet('more');
+}
+function applyTheme() {
+  const t = localStorage.getItem('mealsTheme2') || 'auto';
+  const dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.classList.toggle('dark', dark);
+}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+addEventListener('scroll', () => $('#topbar').classList.toggle('scrolled', scrollY > 6), { passive: true });
+$('#noteText').addEventListener('input', renderQuick);
+
+// Local test mode starts with a few sample dishes.
+if (LOCAL && !localStorage.getItem('mealsLocalDB')) {
+  const now = Date.now();
+  [['Thai green curry', ['chicken thighs', 'green curry paste', 'coconut milk', 'green beans', 'jasmine rice'], 5, 4],
+   ['Roast veg orzo', ['orzo', 'courgette', 'red pepper', 'feta', 'cherry tomatoes'], 4, 5],
+   ['Salmon, greens and miso', ['salmon fillets', 'pak choi', 'miso paste', 'rice'], 4, 0],
+   ['Chilli con carne', ['beef mince', 'kidney beans', 'chopped tomatoes', 'onion', 'rice'], 3, 4]
+  ].forEach(([name, ingredients, a, l], i) => DB.add('meals', { name, ingredients, source: i === 0 ? 'https://www.bbcgoodfood.com/recipes/thai-green-curry' : '', notes: '', ratingAlex: a, ratingLauren: l, createdAt: new Date(now - i * 864e5 * 9) }));
+  DB.add('lauren_meals', { name: 'Shakshuka', source: 'https://ottolenghi.co.uk', notes: 'For a lazy Sunday', status: 'new', by: 'lauren', createdAt: new Date(now - 3600e3) });
+  DB.add('comments', { text: 'More veg this week please', from: 'lauren', at: now - 7200e3, status: 'open' });
+}
+
+// ── START ────────────────────────────────────────────────────────────────
+renderQuick();
+watchAll();
+render();
+if (!S.who) openSheet('who');
 </script>
 </body>
 </html>
